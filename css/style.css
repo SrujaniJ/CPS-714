@@ -1,0 +1,124 @@
+/* ===== Reset & base ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background-color: #fff4ec;
+  color: #2b2b2b;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* ===== Brand header above the form card ===== */
+.brand {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.brand h1 {
+  color: #e8572a;
+  font-size: 2rem;
+  letter-spacing: 0.5px;
+}
+
+.brand p {
+  color: #6b6b6b;
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+/* ===== Card that holds the form ===== */
+.auth-wrapper {
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 32px 28px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 6px;
+  color: #2b2b2b;
+}
+
+.auth-card .subtitle {
+  font-size: 0.9rem;
+  color: #6b6b6b;
+  margin-bottom: 24px;
+}
+
+/* ===== Form fields ===== */
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #3a3a3a;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #d9d2cb;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background-color: #fffaf6;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #e8572a;
+  box-shadow: 0 0 0 3px rgba(232, 87, 42, 0.15);
+}
+
+/* ===== Submit button ===== */
+.btn-primary {
+  width: 100%;
+  padding: 12px;
+  background-color: #e8572a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.btn-primary:hover {
+  background-color: #cf4a21;
+}
+
+/* ===== Link to the other auth page ===== */
+.auth-switch {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 0.9rem;
+  color: #6b6b6b;
+}
+
+.auth-switch a {
+  color: #e8572a;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}

@@ -19,6 +19,10 @@ const testAccounts = [
 const loginForm = document.getElementById("loginForm");
 const loginError = document.getElementById("loginError");
 
+if (loginForm && localStorage.getItem("currentUser")) {
+  window.location.href = "home.html";
+}
+
 if (loginForm) {
   loginForm.addEventListener("submit", function (event) {
     event.preventDefault();

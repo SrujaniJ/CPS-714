@@ -26,7 +26,8 @@ if (loginForm) {
     const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
 
-    const match = testAccounts.find(
+    const allAccounts = testAccounts.concat(getStoredUsers());
+    const match = allAccounts.find(
       (account) => account.username === username && account.password === password
     );
 
@@ -59,8 +60,8 @@ if (signupForm) {
       signupError.classList.add("visible");
       return;
     }
-
-    const taken = testAccounts.some((account) => account.username === username);
+    const allAccounts = testAccounts.concat(getStoredUsers());
+    const taken = allAccounts.some((account) => account.username === username);
     if (taken) {
       signupError.textContent = "Username is already taken.";
       signupError.classList.add("visible");

@@ -68,6 +68,8 @@ if (signupForm) {
       return;
     }
 
+    saveUser({ fullname: fullname, email: email, username: username, password: password });
+
     signupError.classList.remove("visible");
     signupError.textContent = "";
     alert("Account created for " + fullname + "! You can now log in.");

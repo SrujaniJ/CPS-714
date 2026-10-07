@@ -122,3 +122,16 @@ body {
 .auth-switch a:hover {
   text-decoration: underline;
 }
+
+/* ===== Error messages ===== */
+.error-message {
+  color: #c0392b;
+  font-size: 0.85rem;
+  margin-top: -10px;
+  margin-bottom: 14px;
+  display: none;
+}
+
+.error-message.visible {
+  display: block;
+}

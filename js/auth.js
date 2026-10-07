@@ -1,0 +1,61 @@
+const testAccounts = [
+  { username: "testuser", password: "Test123!" },
+  { username: "admin", password: "Admin123!" }
+];
+
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+
+if (loginForm) {
+  loginForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+
+    const match = testAccounts.find(
+      (account) => account.username === username && account.password === password
+    );
+
+    if (match) {
+      loginError.classList.remove("visible");
+      loginError.textContent = "";
+      alert("Login successful! Welcome, " + username + ".");
+    } else {
+      loginError.textContent = "Invalid username or password.";
+      loginError.classList.add("visible");
+    }
+  });
+}
+
+const signupForm = document.getElementById("signupForm");
+const signupError = document.getElementById("signupError");
+
+if (signupForm) {
+  signupForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const fullname = document.getElementById("fullname").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+      signupError.textContent = "Passwords do not match.";
+      signupError.classList.add("visible");
+      return;
+    }
+
+    const taken = testAccounts.some((account) => account.username === username);
+    if (taken) {
+      signupError.textContent = "Username is already taken.";
+      signupError.classList.add("visible");
+      return;
+    }
+
+    signupError.classList.remove("visible");
+    signupError.textContent = "";
+    alert("Account created for " + fullname + "! You can now log in.");
+  });
+}

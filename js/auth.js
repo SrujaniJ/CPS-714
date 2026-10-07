@@ -76,3 +76,22 @@ if (signupForm) {
     alert("Account created for " + fullname + "! You can now log in.");
   });
 }
+
+const welcomeUsername = document.getElementById("welcomeUsername");
+const logoutBtn = document.getElementById("logoutBtn");
+
+if (welcomeUsername) {
+  const currentUser = localStorage.getItem("currentUser");
+  if (!currentUser) {
+    window.location.href = "login.html";
+  } else {
+    welcomeUsername.textContent = currentUser;
+  }
+}
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", function () {
+    localStorage.removeItem("currentUser");
+    window.location.href = "login.html";
+  });
+}

@@ -1,3 +1,16 @@
+const STORAGE_KEY = "quickbiteUsers";
+
+function getStoredUsers() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  return stored ? JSON.parse(stored) : [];
+}
+
+function saveUser(user) {
+  const users = getStoredUsers();
+  users.push(user);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+}
+
 const testAccounts = [
   { username: "testuser", password: "Test123!" },
   { username: "admin", password: "Admin123!" }

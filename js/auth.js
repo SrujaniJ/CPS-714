@@ -34,7 +34,8 @@ if (loginForm) {
     if (match) {
       loginError.classList.remove("visible");
       loginError.textContent = "";
-      alert("Login successful! Welcome, " + username + ".");
+      localStorage.setItem("currentUser", username);
+      window.location.href = "home.html";
     } else {
       loginError.textContent = "Invalid username or password.";
       loginError.classList.add("visible");

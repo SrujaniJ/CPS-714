@@ -19,6 +19,10 @@ const testAccounts = [
 const loginForm = document.getElementById("loginForm");
 const loginError = document.getElementById("loginError");
 
+if (loginForm && localStorage.getItem("currentUser")) {
+  window.location.href = "home.html";
+}
+
 if (loginForm) {
   loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -34,7 +38,8 @@ if (loginForm) {
     if (match) {
       loginError.classList.remove("visible");
       loginError.textContent = "";
-      alert("Login successful! Welcome, " + username + ".");
+      localStorage.setItem("currentUser", username);
+      window.location.href = "home.html";
     } else {
       loginError.textContent = "Invalid username or password.";
       loginError.classList.add("visible");
@@ -73,5 +78,24 @@ if (signupForm) {
     signupError.classList.remove("visible");
     signupError.textContent = "";
     alert("Account created for " + fullname + "! You can now log in.");
+  });
+}
+
+const welcomeUsername = document.getElementById("welcomeUsername");
+const logoutBtn = document.getElementById("logoutBtn");
+
+if (welcomeUsername) {
+  const currentUser = localStorage.getItem("currentUser");
+  if (!currentUser) {
+    window.location.href = "login.html";
+  } else {
+    welcomeUsername.textContent = currentUser;
+  }
+}
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", function () {
+    localStorage.removeItem("currentUser");
+    window.location.href = "login.html";
   });
 }

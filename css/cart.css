@@ -1,0 +1,163 @@
+/* ===== Cart Page ===== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #fff4ec;
+    color: #2b2b2b;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.cart-container {
+    width: 100%;
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+.brand {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.brand h1 {
+    color: #e8572a;
+    font-size: 2rem;
+    letter-spacing: 0.5px;
+}
+
+.brand p {
+    color: #6b6b6b;
+    font-size: 0.95rem;
+    margin-top: 4px;
+}
+
+.cart-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 32px 28px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.cart-card h2 {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+}
+
+#item-count {
+    color: #6b6b6b;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+/* ===== Individual Cart Item ===== */
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid #e5ded8;
+}
+
+.item-info {
+    flex: 1;
+}
+
+.item-name {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.item-price {
+    color: #6b6b6b;
+    font-size: 0.9rem;
+}
+
+/* ===== Quantity Controls ===== */
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quantity-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #d9d2cb;
+    background-color: #fffaf6;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.quantity-btn:hover {
+    background-color: #fff0e5;
+}
+
+.quantity {
+    width: 25px;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* ===== Remove Button ===== */
+
+.remove-btn {
+    border: none;
+    background: none;
+    color: #e8572a;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.remove-btn:hover {
+    text-decoration: underline;
+}
+
+/* ===== Cart Summary ===== */
+
+.cart-summary {
+    margin-top: 24px;
+}
+
+.subtotal {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 12px;
+    background-color: #e8572a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.btn-primary:hover {
+    background-color: #cf4a21;
+}
+
+/* ===== Empty Cart ===== */
+
+.empty-cart {
+    text-align: center;
+    color: #6b6b6b;
+    padding: 30px 0;
+}

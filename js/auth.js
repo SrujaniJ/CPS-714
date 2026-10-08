@@ -1,3 +1,16 @@
+const STORAGE_KEY = "quickbiteUsers";
+
+function getStoredUsers() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  return stored ? JSON.parse(stored) : [];
+}
+
+function saveUser(user) {
+  const users = getStoredUsers();
+  users.push(user);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+}
+
 const testAccounts = [
   { username: "testuser", password: "Test123!" },
   { username: "admin", password: "Admin123!" }
@@ -13,7 +26,8 @@ if (loginForm) {
     const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
 
-    const match = testAccounts.find(
+    const allAccounts = testAccounts.concat(getStoredUsers());
+    const match = allAccounts.find(
       (account) => account.username === username && account.password === password
     );
 
@@ -46,13 +60,15 @@ if (signupForm) {
       signupError.classList.add("visible");
       return;
     }
-
-    const taken = testAccounts.some((account) => account.username === username);
+    const allAccounts = testAccounts.concat(getStoredUsers());
+    const taken = allAccounts.some((account) => account.username === username);
     if (taken) {
       signupError.textContent = "Username is already taken.";
       signupError.classList.add("visible");
       return;
     }
+
+    saveUser({ fullname: fullname, email: email, username: username, password: password });
 
     signupError.classList.remove("visible");
     signupError.textContent = "";

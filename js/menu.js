@@ -119,6 +119,60 @@ if (menuContainer) {
       const restaurantItems = menuItems.filter(
         (item) => item.restaurantId === restaurant.id
       );
+
+      const searchInput = document.getElementById("searchInput");
+      const categoryFilters = document.getElementById("categoryFilters");
+      let selectedCategory = "All";
+
+      // Shows only the items that match the search text and the selected category.
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+
+        const filtered = restaurantItems.filter(function (item) {
+          const matchesCategory =
+            selectedCategory === "All" || item.category === selectedCategory;
+          const matchesSearch =
+            item.name.toLowerCase().includes(query) ||
+            item.description.toLowerCase().includes(query);
+          return matchesCategory && matchesSearch;
+        });
+
+        renderMenu(filtered);
+      }
+
+      // One button per category in this restaurant, plus "All".
+      const filterNames = ["All"];
+      restaurantItems.forEach(function (item) {
+        if (filterNames.indexOf(item.category) === -1) {
+          filterNames.push(item.category);
+        }
+      });
+
+      filterNames.forEach(function (filterName) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "filter-btn";
+        button.textContent = filterName;
+
+        if (filterName === selectedCategory) {
+          button.classList.add("active");
+        }
+
+        button.addEventListener("click", function () {
+          selectedCategory = filterName;
+          const allButtons = categoryFilters.querySelectorAll(".filter-btn");
+          allButtons.forEach(function (other) {
+            other.classList.remove("active");
+          });
+          button.classList.add("active");
+          applyFilters();
+        });
+
+        categoryFilters.appendChild(button);
+      });
+
+      searchInput.addEventListener("input", applyFilters);
+
       renderMenu(restaurantItems);
     }
   }

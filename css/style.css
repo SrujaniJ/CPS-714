@@ -307,3 +307,50 @@ body.page-wide {
   font-size: 0.95rem;
   color: #6b6b6b;
 }
+
+/* ===== Search and category filter ===== */
+.menu-toolbar {
+  margin-bottom: 28px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 14px;
+  border: 1px solid #d9d2cb;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background-color: #fffaf6;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #e8572a;
+  box-shadow: 0 0 0 3px rgba(232, 87, 42, 0.15);
+}
+
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-btn {
+  padding: 8px 16px;
+  background-color: #ffffff;
+  color: #e8572a;
+  border: 1px solid #e8572a;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  background-color: rgba(232, 87, 42, 0.12);
+}
+
+.filter-btn.active {
+  background-color: #e8572a;
+  color: #ffffff;
+}

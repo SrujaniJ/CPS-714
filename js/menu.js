@@ -1,0 +1,125 @@
+function formatPrice(price) {
+  return "$" + price.toFixed(2);
+}
+
+function getRestaurantById(id) {
+  return restaurants.find((restaurant) => restaurant.id === id);
+}
+
+// Draws the given items grouped by category. S1-07 (search and filter)
+// can call this again with a smaller list of items.
+function renderMenu(items) {
+  const menuContainer = document.getElementById("menuContainer");
+  menuContainer.innerHTML = "";
+
+  if (items.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-message";
+    empty.textContent = "No menu items found.";
+    menuContainer.appendChild(empty);
+    return;
+  }
+
+  const categories = [];
+  items.forEach(function (item) {
+    if (categories.indexOf(item.category) === -1) {
+      categories.push(item.category);
+    }
+  });
+
+  categories.forEach(function (category) {
+    const section = document.createElement("div");
+    section.className = "menu-category";
+
+    const heading = document.createElement("h3");
+    heading.textContent = category;
+    section.appendChild(heading);
+
+    const list = document.createElement("div");
+    list.className = "menu-items";
+
+    items
+      .filter((item) => item.category === category)
+      .forEach(function (item) {
+        const card = document.createElement("div");
+        card.className = "menu-item";
+
+        const info = document.createElement("div");
+
+        const name = document.createElement("p");
+        name.className = "menu-item-name";
+        name.textContent = item.name;
+
+        const description = document.createElement("p");
+        description.className = "menu-item-desc";
+        description.textContent = item.description;
+
+        info.appendChild(name);
+        info.appendChild(description);
+
+        const price = document.createElement("span");
+        price.className = "menu-item-price";
+        price.textContent = formatPrice(item.price);
+
+        card.appendChild(info);
+        card.appendChild(price);
+        list.appendChild(card);
+      });
+
+    section.appendChild(list);
+    menuContainer.appendChild(section);
+  });
+}
+
+// ===== Home page: list of restaurants =====
+const restaurantList = document.getElementById("restaurantList");
+
+if (restaurantList) {
+  restaurants.forEach(function (restaurant) {
+    const card = document.createElement("a");
+    card.className = "restaurant-card";
+    card.href = "menu.html?restaurant=" + restaurant.id;
+
+    const tag = document.createElement("span");
+    tag.className = "cuisine-tag";
+    tag.textContent = restaurant.cuisine;
+
+    const name = document.createElement("h3");
+    name.textContent = restaurant.name;
+
+    const description = document.createElement("p");
+    description.textContent = restaurant.description;
+
+    card.appendChild(tag);
+    card.appendChild(name);
+    card.appendChild(description);
+    restaurantList.appendChild(card);
+  });
+}
+
+// ===== Menu page: menu for one restaurant =====
+const menuContainer = document.getElementById("menuContainer");
+
+if (menuContainer) {
+  if (!localStorage.getItem("currentUser")) {
+    window.location.href = "login.html";
+  } else {
+    const params = new URLSearchParams(window.location.search);
+    const restaurantId = Number(params.get("restaurant"));
+    const restaurant = getRestaurantById(restaurantId);
+
+    if (!restaurant) {
+      window.location.href = "home.html";
+    } else {
+      document.getElementById("restaurantName").textContent = restaurant.name;
+      document.getElementById("restaurantCuisine").textContent = restaurant.cuisine;
+      document.getElementById("restaurantDescription").textContent = restaurant.description;
+      document.title = restaurant.name + " - QuickBite";
+
+      const restaurantItems = menuItems.filter(
+        (item) => item.restaurantId === restaurant.id
+      );
+      renderMenu(restaurantItems);
+    }
+  }
+}

@@ -1,5 +1,18 @@
 /* ===== Cart Page ===== */
 
+.back-link {
+    display: inline-block;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e8572a;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;

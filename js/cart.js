@@ -1,25 +1,35 @@
 // ===== QuickBite Cart =====
 
-let cart = [
-    {
-        id: 1,
-        name: "Classic Burger",
-        price: 12.00,
-        quantity: 1
-    },
-    {
-        id: 2,
-        name: "Pepperoni Pizza",
-        price: 15.00,
-        quantity: 2
-    },
-    {
-        id: 3,
-        name: "Coca-Cola",
-        price: 3.00,
-        quantity: 1
+
+const CART_STORAGE_KEY = "quickbiteCart";
+
+function getCart() {
+    const stored = localStorage.getItem(CART_STORAGE_KEY);
+    return stored ? JSON.parse(stored) : [];
+}
+
+function saveCart() {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+}
+
+function addItemToCart(menuItem) {
+    const existing = cart.find((cartItem) => cartItem.id === menuItem.id);
+
+    if (existing) {
+        existing.quantity++;
+    } else {
+        cart.push({
+            id: menuItem.id,
+            name: menuItem.name,
+            price: menuItem.price,
+            quantity: 1
+        });
     }
-];
+
+    saveCart();
+}
+
+let cart = getCart();
 
 
 // ===== Display Cart =====
@@ -105,6 +115,7 @@ function increaseQuantity(id) {
         item.quantity++;
     }
 
+    saveCart();
     displayCart();
 }
 
@@ -115,10 +126,11 @@ function decreaseQuantity(id) {
 
     const item = cart.find(item => item.id === id);
 
-    if (item) {
+        if (item) {
 
         if (item.quantity > 1) {
             item.quantity--;
+            saveCart();
         } else {
             removeItem(id);
             return;
@@ -135,6 +147,7 @@ function removeItem(id) {
 
     cart = cart.filter(item => item.id !== id);
 
+    saveCart();
     displayCart();
 }
 
@@ -167,4 +180,6 @@ function updateCartSummary() {
 
 // ===== Load Cart =====
 
-displayCart();
+if (document.getElementById("cart-items")) {
+    displayCart();
+}

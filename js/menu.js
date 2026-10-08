@@ -61,8 +61,21 @@ function renderMenu(items) {
         price.className = "menu-item-price";
         price.textContent = formatPrice(item.price);
 
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "btn-outline";
+        addButton.textContent = "Add to Cart";
+        addButton.addEventListener("click", function () {
+          addItemToCart(item);
+          addButton.textContent = "Added!";
+          setTimeout(function () {
+            addButton.textContent = "Add to Cart";
+          }, 1000);
+        });
+
         card.appendChild(info);
         card.appendChild(price);
+        card.appendChild(addButton);
         list.appendChild(card);
       });
 

@@ -139,6 +139,10 @@ body {
 /* ===== Browse pages (restaurant list and menu) ===== */
 body.page-wide {
   display: block;
+   background-color: #fff4ec;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23e8572a' stroke-width='1.5' opacity='0.08'%3E%3Ccircle cx='20' cy='20' r='10'/%3E%3Cpath d='M60 8 L72 30 L48 30 Z'/%3E%3Crect x='85' y='60' width='22' height='14' rx='4'/%3E%3Ccircle cx='25' cy='90' r='8'/%3E%3Cpath d='M95 15 Q100 5 105 15 Q100 25 95 15 Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 120px;
+  background-attachment: fixed;
 }
 
 .page-container {

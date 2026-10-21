@@ -41,5 +41,45 @@ if (checkoutForm) {
 
     deliveryMethod.addEventListener("change", toggleAddressFields);
     toggleAddressFields();
+
+    checkoutForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const checkoutError = document.getElementById("checkoutError");
+      const method = deliveryMethod.value;
+      const address = document.getElementById("address").value.trim();
+
+      if (cart.length === 0) {
+        checkoutError.textContent = "Your cart is empty.";
+        checkoutError.classList.add("visible");
+        return;
+      }
+
+      if (method === "delivery" && address === "") {
+        checkoutError.textContent = "Please enter a delivery address.";
+        checkoutError.classList.add("visible");
+        return;
+      }
+
+      checkoutError.classList.remove("visible");
+      checkoutError.textContent = "";
+
+      const order = {
+        items: cart,
+        total: orderTotal,
+        deliveryMethod: method,
+        address: method === "delivery" ? address : "",
+        timestamp: new Date().toISOString()
+      };
+
+      const orders = JSON.parse(localStorage.getItem("quickbiteOrders") || "[]");
+      orders.push(order);
+      localStorage.setItem("quickbiteOrders", JSON.stringify(orders));
+
+      localStorage.removeItem(CART_STORAGE_KEY);
+
+      alert("Order placed! Thank you for ordering from QuickBite.");
+      window.location.href = "home.html";
+    });
   }
 }

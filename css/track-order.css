@@ -1,0 +1,84 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #fff4ec;
+    margin: 0;
+    padding: 30px;
+    color: #2b2b2b;
+}
+
+.container {
+    max-width: 800px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #e8572a;
+}
+
+.tracking-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+.status {
+    background: #fff0e5;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+#order-status {
+    color: #e8572a;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.progress {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.step {
+    padding: 15px;
+    border-radius: 8px;
+    background: #eeeeee;
+    color: #777;
+}
+
+.step.active {
+    background: #e8572a;
+    color: white;
+}
+
+button {
+    background: #e8572a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #cf4a21;
+}
+
+button:disabled {
+    background: #aaaaaa;
+    cursor: not-allowed;
+}

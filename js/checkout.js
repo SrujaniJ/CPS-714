@@ -27,5 +27,19 @@ if (checkoutForm) {
 
       orderSummary.innerHTML = summaryHtml;
     }
+
+    const deliveryMethod = document.getElementById("deliveryMethod");
+    const addressFields = document.getElementById("addressFields");
+
+    function toggleAddressFields() {
+      if (deliveryMethod.value === "delivery") {
+        addressFields.style.display = "block";
+      } else {
+        addressFields.style.display = "none";
+      }
+    }
+
+    deliveryMethod.addEventListener("change", toggleAddressFields);
+    toggleAddressFields();
   }
 }

@@ -64,10 +64,11 @@ if (checkoutForm) {
       checkoutError.classList.remove("visible");
       checkoutError.textContent = "";
 
-      const order = {
+        const order = {
         items: cart,
         total: orderTotal,
         deliveryMethod: method,
+        type: method,
         address: method === "delivery" ? address : "",
         timestamp: new Date().toISOString()
       };
@@ -78,8 +79,7 @@ if (checkoutForm) {
 
       localStorage.removeItem(CART_STORAGE_KEY);
 
-      alert("Order placed! Thank you for ordering from QuickBite.");
-      window.location.href = "home.html";
+      window.location.href = "confirmation.html";
     });
   }
 }

@@ -169,7 +169,7 @@ function showOrder(order) {
   document.getElementById("orderTotal").textContent = formatPrice(orderTotalOf(order));
   // Tracking looks orders up by the id Place Order saved; fall back to our order number.
   const trackId = order.id || order.orderId || number;
-  document.getElementById("trackLink").href = "track.html?order=" + encodeURIComponent(trackId);
+    document.getElementById("trackLink").href = "track-order.html?order=" + encodeURIComponent(trackId);
   document.title = "Order " + number + " - QuickBite";
 }
 

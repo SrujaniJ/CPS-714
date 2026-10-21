@@ -1,49 +1,40 @@
+const ORDERS_KEY = "quickbiteOrders";
 
-// QuickBite - Track Order Status
-
-const statuses = [
-    "Order Placed",
-    "Preparing",
-    "Out for Delivery",
-    "Delivered"
-];
-
-let currentStatus = 0;
-
-function updateOrderStatus() {
-
-    document.getElementById("order-status").textContent =
-        statuses[currentStatus];
-
-    for (let i = 0; i < statuses.length; i++) {
-
-        const step = document.getElementById(
-            "step" + (i + 1)
-        );
-
-        if (i <= currentStatus) {
-            step.classList.add("active");
-        } else {
-            step.classList.remove("active");
-        }
-    }
-
-    const button = document.getElementById("next-status");
-
-    if (currentStatus === statuses.length - 1) {
-        button.disabled = true;
-        button.textContent = "Order Delivered";
-    }
+function readOrders() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+    return Array.isArray(stored) ? stored : [];
+  } catch (error) {
+    return [];
+  }
 }
 
-document.getElementById("next-status")
-    .addEventListener("click", function () {
+function orderNumberOf(order) {
+  return order.orderNumber || order.id || order.orderId || null;
+}
 
-        if (currentStatus < statuses.length - 1) {
-            currentStatus++;
-            updateOrderStatus();
-        }
+function orderTimeOf(order) {
+  const value = order.createdAt || order.timestamp || order.placedAt || order.date;
+  const time = typeof value === "number" ? value : Date.parse(value);
+  return isNaN(time) ? null : time;
+}
 
-    });
+function orderTypeOf(order) {
+  const type = String(order.type || order.orderType || order.deliveryType || "").toLowerCase();
+  if (type.indexOf("pick") !== -1) return "pickup";
+  return "delivery";
+}
 
-updateOrderStatus();
+function findOrder(orders, requestedId, username) {
+  if (requestedId) {
+    const match = orders.find((order) => orderNumberOf(order) === requestedId);
+    if (match) return match;
+  }
+
+  const mine = orders.filter((order) => !order.username || order.username === username);
+  if (mine.length === 0) return null;
+
+  return mine.reduce((latest, order) =>
+    (orderTimeOf(order) || 0) >= (orderTimeOf(latest) || 0) ? order : latest
+  );
+}

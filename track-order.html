@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBite - Track Order</title>
+    <link rel="stylesheet" href="css/track-order.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header>
+            <h1>QuickBite</h1>
+            <p>Restaurant Ordering System</p>
+        </header>
+
+        <section class="tracking-card">
+            <h2>Track Your Order</h2>
+            <p>Stay updated on your food order!</p>
+
+            <h3>Order #QB123456</h3>
+
+            <div class="status">
+                <h3>Current Status</h3>
+                <p id="order-status">Order Placed</p>
+            </div>
+
+            <div class="progress">
+                <div class="step" id="step1">1. Order Placed</div>
+                <div class="step" id="step2">2. Preparing</div>
+                <div class="step" id="step3">3. Out for Delivery</div>
+                <div class="step" id="step4">4. Delivered</div>
+            </div>
+
+            <button id="next-status">
+                Update Status 
+            </button>
+        </section>
+
+    </main>
+
+    <script src="js/track-order.js"></script>
+</body>
+</html>

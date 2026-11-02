@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - QuickBite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-wide">
+
+  <div class="page-container">
+    <div class="page-header">
+      <div class="brand">
+        <h1>QuickBite</h1>
+        <p>Online Food Ordering System</p>
+      </div>
+      <div class="header-user">
+        <a href="home.html" class="btn-outline">Home</a>
+        <button id="logoutBtn" class="btn-outline">Log Out</button>
+      </div>
+    </div>
+
+    <div class="page-title">
+      <h2>My Profile</h2>
+      <p class="subtitle">Your account details</p>
+    </div>
+
+    <div class="auth-card" style="max-width: 600px;">
+      <div class="form-group">
+        <label>Full Name</label>
+        <p id="profileName" class="profile-value"></p>
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <p id="profileEmail" class="profile-value"></p>
+      </div>
+
+      <div class="form-group">
+        <label>Address</label>
+        <p id="profileAddress" class="profile-value"></p>
+      </div>
+
+      <div class="form-group">
+        <label>Phone</label>
+        <p id="profilePhone" class="profile-value"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

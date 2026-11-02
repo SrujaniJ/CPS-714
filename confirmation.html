@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Confirmed - QuickBite</title>
+
+    <link rel="stylesheet" href="css/cart.css">
+    <link rel="stylesheet" href="css/confirmation.css">
+</head>
+
+<body>
+
+    <main class="cart-container">
+
+        <div class="brand">
+            <h1>QuickBite</h1>
+            <p>Online Food Ordering System</p>
+        </div>
+
+        <div class="cart-card">
+
+            <div id="confirmationContent">
+
+                <div class="confirm-header">
+                    <div class="confirm-check" aria-hidden="true">&#10003;</div>
+                    <h2>Order confirmed</h2>
+                    <p class="confirm-subtitle">Thanks! Your order has been sent to the restaurant.</p>
+                </div>
+
+                <div class="order-number-box">
+                    <span>Order number</span>
+                    <strong id="orderNumber"></strong>
+                </div>
+
+                <div class="order-details">
+                    <div class="detail-row">
+                        <span>Placed at</span>
+                        <span id="placedAt"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Order type</span>
+                        <span id="orderType"></span>
+                    </div>
+                    <div class="detail-row" id="addressRow" hidden>
+                        <span>Delivery address</span>
+                        <span id="deliveryAddress"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Estimated time</span>
+                        <span id="estimatedTime"></span>
+                    </div>
+                </div>
+
+                <h3 class="summary-heading">Order summary <span id="itemCount"></span></h3>
+                <div id="orderItems"></div>
+
+                <div class="subtotal">
+                    <span>Total</span>
+                    <span id="orderTotal">$0.00</span>
+                </div>
+
+                <a id="trackLink" href="track.html" class="btn-primary link-button">Track your order</a>
+                <a href="home.html" class="back-link center-link">&larr; Back to restaurants</a>
+
+            </div>
+
+            <div id="noOrder" class="empty-cart" hidden>
+                <p>We couldn't find an order to confirm.</p>
+                <a href="home.html" class="back-link center-link">&larr; Back to restaurants</a>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="js/confirmation.js"></script>
+
+</body>
+</html>

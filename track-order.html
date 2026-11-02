@@ -20,7 +20,7 @@
             <h2>Track Your Order</h2>
             <p>Stay updated on your food order!</p>
 
-            <h3>Order #QB123456</h3>
+            <h3 id="orderNumberDisplay">Order #QB123456</h3>
 
             <div class="status">
                 <h3>Current Status</h3>
@@ -33,10 +33,9 @@
                 <div class="step" id="step3">3. Out for Delivery</div>
                 <div class="step" id="step4">4. Delivered</div>
             </div>
-
-            <button id="next-status">
-                Update Status 
-            </button>
+           
+            <p id="noOrderMessage" class="empty-cart" hidden>We couldn't find that order.</p>
+                <a href="home.html" class="back-link">&larr; Back to restaurants</a>
         </section>
 
     </main>

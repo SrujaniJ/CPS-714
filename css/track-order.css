@@ -82,3 +82,16 @@ button:disabled {
     background: #aaaaaa;
     cursor: not-allowed;
 }
+
+.back-link {
+    display: inline-block;
+    margin-top: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e8572a;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}

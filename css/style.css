@@ -358,3 +358,12 @@ body.page-wide {
   background-color: #e8572a;
   color: #ffffff;
 }
+
+
+/* ===== Profile page ===== */
+.profile-value {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #2b2b2b;
+  padding: 10px 0;
+}

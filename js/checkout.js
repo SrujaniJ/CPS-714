@@ -64,22 +64,16 @@ if (checkoutForm) {
       checkoutError.classList.remove("visible");
       checkoutError.textContent = "";
 
-        const order = {
+      const order = createOrder({
         items: cart,
         total: orderTotal,
-        deliveryMethod: method,
         type: method,
-        address: method === "delivery" ? address : "",
-        timestamp: new Date().toISOString()
-      };
-
-      const orders = JSON.parse(localStorage.getItem("quickbiteOrders") || "[]");
-      orders.push(order);
-      localStorage.setItem("quickbiteOrders", JSON.stringify(orders));
+        address: address
+      });
 
       localStorage.removeItem(CART_STORAGE_KEY);
 
-      window.location.href = "confirmation.html";
+      window.location.href = "confirmation.html?order=" + encodeURIComponent(order.orderNumber);
     });
   }
 }

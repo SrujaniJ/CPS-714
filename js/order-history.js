@@ -119,6 +119,9 @@ function renderOrderCard(order) {
   const id = encodeURIComponent(order.orderNumber);
   actions.appendChild(historyLink("View", "confirmation.html?order=" + id));
   actions.appendChild(historyLink("Track", "track-order.html?order=" + id));
+  if (!order.paid) {
+    actions.appendChild(historyLink("Pay now", "payment.html?order=" + id));
+  }
   actions.appendChild(reorderButton(order, card));
 
   card.appendChild(top);

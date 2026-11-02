@@ -165,6 +165,25 @@ function showOrder(order) {
     list.appendChild(row);
   });
 
+  // Payment (S3-04): paid orders show the last 4 digits; unpaid ones get a Pay now link.
+  const paymentStatus = document.getElementById("paymentStatus");
+  if (order.paid) {
+    paymentStatus.textContent = order.last4 ? "Paid, card ending " + order.last4 : "Paid";
+  } else {
+    paymentStatus.textContent = "Not paid";
+    paymentStatus.classList.add("unpaid");
+    const payLink = document.getElementById("payLink");
+    payLink.href = "payment.html?order=" + encodeURIComponent(number);
+    payLink.hidden = false;
+    document.getElementById("trackLink").hidden = true;
+    const check = document.querySelector(".confirm-check");
+    check.textContent = "!";
+    check.classList.add("pending");
+    document.querySelector(".confirm-header h2").textContent = "Payment needed";
+    document.querySelector(".confirm-subtitle").textContent =
+      "Your order is saved. Pay to send it to the restaurant.";
+  }
+
   document.getElementById("itemCount").textContent = count + (count === 1 ? " item" : " items");
   document.getElementById("orderTotal").textContent = formatPrice(orderTotalOf(order));
   // Tracking looks orders up by the id Place Order saved; fall back to our order number.

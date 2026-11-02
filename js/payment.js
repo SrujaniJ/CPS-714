@@ -22,6 +22,13 @@
         return;
     }
 
+    // Already paid (e.g. back button after paying): go straight to confirmation.
+    const confirmationUrl = "confirmation.html?order=" + encodeURIComponent(order.orderNumber);
+    if (order.paid) {
+        window.location.replace(confirmationUrl);
+        return;
+    }
+
     document.getElementById("payment-order").hidden = false;
     document.getElementById("payment-order-number").textContent = order.orderNumber;
     document.getElementById("payment-total").textContent = "$" + Number(order.total).toFixed(2);
@@ -68,7 +75,7 @@
         });
     });
 
-        form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", function (event) {
         event.preventDefault();
 
         const success = document.getElementById("success-message");
@@ -92,5 +99,6 @@
         }
 
         success.textContent = "Payment successful! Order " + order.orderNumber + " is now paid.";
+        window.location.replace(confirmationUrl);
     });
 })();

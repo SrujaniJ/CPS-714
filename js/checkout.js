@@ -73,7 +73,7 @@ if (checkoutForm) {
 
       localStorage.removeItem(CART_STORAGE_KEY);
 
-      window.location.href = "confirmation.html?order=" + encodeURIComponent(order.orderNumber);
+      window.location.href = "payment.html?order=" + encodeURIComponent(order.orderNumber);
     });
   }
 }

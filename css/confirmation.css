@@ -93,3 +93,17 @@
     text-align: center;
     margin: 16px 0 0;
 }
+
+/* ===== Payment status (S3-04) ===== */
+.detail-row span.unpaid {
+    color: #c0392b;
+}
+
+.link-button[hidden],
+.detail-row[hidden] {
+    display: none;
+}
+
+.confirm-check.pending {
+    background-color: #c0392b;
+}

@@ -367,3 +367,60 @@ body.page-wide {
   color: #2b2b2b;
   padding: 10px 0;
 }
+/* ===== Order history (profile page) ===== */
+.history-section {
+  max-width: 600px;
+  margin-top: 32px;
+}
+
+.history-section h3 {
+  font-size: 1.1rem;
+  color: #2b2b2b;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid #e8572a;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.history-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.history-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.history-number {
+  font-weight: 600;
+  color: #2b2b2b;
+}
+
+.history-total {
+  font-weight: 700;
+  color: #e8572a;
+  white-space: nowrap;
+}
+
+.history-meta,
+.history-items {
+  font-size: 0.88rem;
+  color: #6b6b6b;
+  margin-bottom: 6px;
+}
+
+.history-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}

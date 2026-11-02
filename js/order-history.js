@@ -1,6 +1,6 @@
-// ===== QuickBite Order History (S3-08) =====
+// ===== QuickBite Order History (S3-08) and Reorder (S3-09) =====
 // Lists the logged-in user's past orders on the profile page, newest first.
-// Needs js/order-data.js loaded first (readSavedOrders).
+// Needs js/menu-data.js, js/cart.js and js/order-data.js loaded first.
 // Orders without a username (saved before Sprint 3) are skipped.
 
 const historyList = document.getElementById("orderHistory");
@@ -31,6 +31,57 @@ function historyLink(text, href) {
   link.textContent = text;
   link.href = href;
   return link;
+}
+
+// ----- Reorder (S3-09) -----
+// Adds a past order's items to the current cart, using today's menu and prices.
+// Items no longer on the menu are skipped. Returns the names that were skipped.
+function reorder(order) {
+  const skipped = [];
+
+  (order.items || []).forEach(function (item) {
+    const menuItem = menuItems.find((m) => m.id === item.id) ||
+      menuItems.find((m) => m.name === item.name);
+
+    if (!menuItem) {
+      skipped.push(item.name);
+      return;
+    }
+
+    const quantity = Number(item.quantity || 1);
+    for (let i = 0; i < quantity; i++) {
+      addItemToCart(menuItem);
+    }
+  });
+
+  return skipped;
+}
+
+function reorderButton(order, card) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn-primary history-reorder";
+  button.textContent = "Reorder";
+
+  button.addEventListener("click", function () {
+    const skipped = reorder(order);
+    const added = (order.items || []).length - skipped.length;
+
+    if (added === 0) {
+      const note = card.querySelector(".history-note") || document.createElement("p");
+      note.className = "history-note";
+      note.textContent = "None of these items are on the menu anymore.";
+      card.appendChild(note);
+      return;
+    }
+
+    if (skipped.length > 0) {
+      alert("Added to cart. No longer on the menu: " + skipped.join(", ") + ".");
+    }
+    window.location.href = "cart.html";
+  });
+
+  return button;
 }
 
 function renderOrderCard(order) {
@@ -68,6 +119,7 @@ function renderOrderCard(order) {
   const id = encodeURIComponent(order.orderNumber);
   actions.appendChild(historyLink("View", "confirmation.html?order=" + id));
   actions.appendChild(historyLink("Track", "track-order.html?order=" + id));
+  actions.appendChild(reorderButton(order, card));
 
   card.appendChild(top);
   card.appendChild(meta);

@@ -13,5 +13,25 @@ if (profileName) {
     document.getElementById("profileEmail").textContent = (user && user.email) ? user.email : "Not set";
     document.getElementById("profileAddress").textContent = (user && user.address) ? user.address : "Not set";
     document.getElementById("profilePhone").textContent = (user && user.phone) ? user.phone : "Not set";
+
+    
+    const profileDisplay = document.getElementById("profileDisplay");
+    const editProfileForm = document.getElementById("editProfileForm");
+    const editProfileBtn = document.getElementById("editProfileBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+    editProfileBtn.addEventListener("click", function () {
+      document.getElementById("editFullname").value = (user && user.fullname) ? user.fullname : "";
+      document.getElementById("editAddress").value = (user && user.address) ? user.address : "";
+      document.getElementById("editPhone").value = (user && user.phone) ? user.phone : "";
+
+      profileDisplay.hidden = true;
+      editProfileForm.hidden = false;
+    });
+
+    cancelEditBtn.addEventListener("click", function () {
+      editProfileForm.hidden = true;
+      profileDisplay.hidden = false;
+    });
   }
 }

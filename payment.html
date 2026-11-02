@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBite Payment</title>
+    <link rel="stylesheet" href="css/payment.css">
+    <script src="js/payment.js" defer></script>
+</head>
+<body>
+
+    <main class="payment-container">
+        <h1>QuickBite</h1>
+        <h2>Payment Details</h2>
+
+        <form id="payment-form" novalidate>
+            <label for="card-name">Cardholder Name</label>
+            <input type="text" id="card-name"
+                   placeholder="Full name">
+
+            <label for="card-number">Card Number</label>
+            <input type="text" id="card-number"
+                   placeholder="Card number"
+                   inputmode="numeric">
+
+            <label for="expiry">Expiry Date (MM/YY)</label>
+            <input type="text" id="expiry"
+                   placeholder="MM/YY">
+
+            <label for="cvv">CVV</label>
+            <input type="password" id="cvv"
+                   placeholder="3 or 4 digits">
+
+            <p id="error-message" role="alert"></p>
+            <p id="success-message" role="status"></p>
+
+            <button type="submit">Pay Now</button>
+        </form>
+    </main>
+
+</body>
+</html>

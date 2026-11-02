@@ -68,7 +68,7 @@
         });
     });
 
-    form.addEventListener("submit", function (event) {
+        form.addEventListener("submit", function (event) {
         event.preventDefault();
 
         const success = document.getElementById("success-message");
@@ -78,6 +78,19 @@
         const results = Object.keys(fields).map(checkField);
         if (results.includes(false)) return;
 
-        success.textContent = "Payment details are valid.";
+        const cardNumber = document.getElementById("card-number").value.replace(/\s/g, "");
+        const last4 = cardNumber.slice(-4);
+
+        const orders = readSavedOrders();
+        const target = orders.find((saved) => saved.orderNumber === order.orderNumber);
+
+        if (target) {
+            target.paid = true;
+            target.last4 = last4;
+            target.paidAt = Date.now();
+            saveOrders(orders);
+        }
+
+        success.textContent = "Payment successful! Order " + order.orderNumber + " is now paid.";
     });
 })();

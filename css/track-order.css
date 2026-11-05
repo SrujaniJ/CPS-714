@@ -95,3 +95,15 @@ button:disabled {
 .back-link:hover {
     text-decoration: underline;
 }
+
+/* ===== Unpaid order (Pay now link) ===== */
+.pay-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #e8572a;
+    font-weight: 600;
+}
+
+.pay-link[hidden] {
+    display: none;
+}

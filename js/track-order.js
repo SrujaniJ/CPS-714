@@ -40,18 +40,27 @@ function findOrder(orders, requestedId, username) {
 }
 
 function getStatusForOrder(order) {
-  const placedAt = orderTimeOf(order);
-  const minutesElapsed = placedAt ? (Date.now() - placedAt) / 60000 : 0;
   const type = orderTypeOf(order);
+  const steps = type === "pickup"
+    ? ["Order Placed", "Preparing", "Ready for Pickup"]
+    : ["Order Placed", "Preparing", "Out for Delivery", "Delivered"];
+
+  // Not paid yet: the restaurant hasn't started, so the order stays at step 1.
+  // (Orders from before Sprint 3 have no paid field and are treated as paid.)
+  if (order.paid === false) {
+    return { label: "Awaiting payment", stepIndex: 0, steps: steps, unpaid: true };
+  }
+
+  // The simulated timeline starts when the order was paid (or placed, for old orders).
+  const startedAt = order.paidAt || orderTimeOf(order);
+  const minutesElapsed = startedAt ? (Date.now() - startedAt) / 60000 : 0;
 
   if (type === "pickup") {
-    const steps = ["Order Placed", "Preparing", "Ready for Pickup"];
     if (minutesElapsed < 2) return { label: steps[0], stepIndex: 0, steps: steps };
     if (minutesElapsed < 6) return { label: steps[1], stepIndex: 1, steps: steps };
     return { label: steps[2], stepIndex: 2, steps: steps };
   }
 
-  const steps = ["Order Placed", "Preparing", "Out for Delivery", "Delivered"];
   if (minutesElapsed < 2) return { label: steps[0], stepIndex: 0, steps: steps };
   if (minutesElapsed < 6) return { label: steps[1], stepIndex: 1, steps: steps };
   if (minutesElapsed < 15) return { label: steps[2], stepIndex: 2, steps: steps };
@@ -70,6 +79,12 @@ function showOrder(order) {
 
   const status = getStatusForOrder(order);
   document.getElementById("order-status").textContent = status.label;
+
+  const payLink = document.getElementById("trackPayLink");
+  if (status.unpaid) {
+    payLink.href = "payment.html?order=" + encodeURIComponent(number);
+    payLink.hidden = false;
+  }
 
   const stepElements = [
     document.getElementById("step1"),

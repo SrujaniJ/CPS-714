@@ -1,0 +1,109 @@
+/* ===== Order Confirmation Page (uses cart.css as the base) ===== */
+
+.confirm-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.confirm-check {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background-color: #e8572a;
+    color: #ffffff;
+    font-size: 1.8rem;
+    line-height: 56px;
+    font-weight: 700;
+}
+
+.confirm-subtitle {
+    color: #6b6b6b;
+    font-size: 0.95rem;
+}
+
+.order-number-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    background-color: #fff4ec;
+    border: 1px dashed #e8572a;
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+.order-number-box strong {
+    color: #e8572a;
+    font-size: 1.15rem;
+    letter-spacing: 0.5px;
+}
+
+.order-details {
+    margin-bottom: 24px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    font-size: 0.95rem;
+}
+
+.detail-row span:first-child {
+    color: #6b6b6b;
+}
+
+.detail-row span:last-child {
+    text-align: right;
+    font-weight: 600;
+}
+
+.summary-heading {
+    font-size: 1.05rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e5ded8;
+}
+
+.summary-heading span {
+    color: #6b6b6b;
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0e9e3;
+    font-size: 0.95rem;
+}
+
+.link-button {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    margin-top: 16px;
+}
+
+.center-link {
+    display: block;
+    text-align: center;
+    margin: 16px 0 0;
+}
+
+/* ===== Payment status (S3-04) ===== */
+.detail-row span.unpaid {
+    color: #c0392b;
+}
+
+.link-button[hidden],
+.detail-row[hidden] {
+    display: none;
+}
+
+.confirm-check.pending {
+    background-color: #c0392b;
+}

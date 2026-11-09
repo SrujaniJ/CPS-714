@@ -1,52 +1,38 @@
-// ===== QuickBite shared order data =====
-// One place that defines what an order looks like and how it is saved.
-// See DATA.md for every localStorage key the app uses.
+// ===== QuickBite shared order data (backend-backed) =====
+// Talks to the Spring Boot API (backend/) instead of localStorage.
+// Start the backend first: cd backend && mvn spring-boot:run
 
-const ORDER_STORAGE_KEY = "quickbiteOrders";
+const API_BASE = "http://localhost:8080/api";
 
-function readSavedOrders() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(ORDER_STORAGE_KEY) || "[]");
-    return Array.isArray(stored) ? stored : [];
-  } catch (error) {
-    return [];
+// Fetches the logged-in user's orders from the backend, newest first
+// (the backend already filters and sorts - see OrderService.getOrdersForUser).
+async function readSavedOrders() {
+  const username = localStorage.getItem("currentUser");
+  if (!username) return [];
+
+  const response = await fetch(API_BASE + "/orders?username=" + encodeURIComponent(username));
+  if (!response.ok) return [];
+  return response.json();
+}
+
+// Creates a new order on the backend for the logged-in user.
+// The backend generates the order number and sets the starting payment state.
+async function createOrder(details) {
+  const response = await fetch(API_BASE + "/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: localStorage.getItem("currentUser"),
+      items: details.items,
+      total: details.total,
+      type: details.type,
+      address: details.address
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error("Could not create order.");
   }
-}
 
-function saveOrders(orders) {
-  localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(orders));
-}
-
-// Readable order number, e.g. QB-482913, not used by any saved order.
-function newOrderNumber(orders) {
-  const used = orders.map((order) => order.orderNumber);
-  let number;
-  do {
-    number = "QB-" + Math.floor(100000 + Math.random() * 900000);
-  } while (used.indexOf(number) !== -1);
-  return number;
-}
-
-// Builds a new order for the logged-in user, saves it, and returns it.
-// Payment fields start empty; the payment step fills them in.
-function createOrder(details) {
-  const orders = readSavedOrders();
-  const now = Date.now();
-
-  const order = {
-    orderNumber: newOrderNumber(orders),
-    username: localStorage.getItem("currentUser"),
-    items: details.items,
-    total: details.total,
-    type: details.type,
-    address: details.type === "delivery" ? details.address : "",
-    createdAt: now,
-    paid: false,
-    last4: null,
-    paidAt: null
-  };
-
-  orders.push(order);
-  saveOrders(orders);
-  return order;
+  return response.json();
 }

@@ -42,7 +42,7 @@ if (checkoutForm) {
     deliveryMethod.addEventListener("change", toggleAddressFields);
     toggleAddressFields();
 
-    checkoutForm.addEventListener("submit", function (event) {
+    checkoutForm.addEventListener("submit", async function (event) {
       event.preventDefault();
 
       const checkoutError = document.getElementById("checkoutError");
@@ -64,16 +64,21 @@ if (checkoutForm) {
       checkoutError.classList.remove("visible");
       checkoutError.textContent = "";
 
-      const order = createOrder({
-        items: cart,
-        total: orderTotal,
-        type: method,
-        address: address
-      });
+      try {
+        const order = await createOrder({
+          items: cart,
+          total: orderTotal,
+          type: method,
+          address: address
+        });
 
-      localStorage.removeItem(CART_STORAGE_KEY);
+        localStorage.removeItem(CART_STORAGE_KEY);
 
-      window.location.href = "payment.html?order=" + encodeURIComponent(order.orderNumber);
+        window.location.href = "payment.html?order=" + encodeURIComponent(order.orderNumber);
+      } catch (error) {
+        checkoutError.textContent = "Could not place order. Is the backend running?";
+        checkoutError.classList.add("visible");
+      }
     });
   }
 }

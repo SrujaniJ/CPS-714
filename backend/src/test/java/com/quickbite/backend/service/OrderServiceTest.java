@@ -97,4 +97,32 @@ class OrderServiceTest {
         assertNotNull(result.getOrderNumber());
         verify(orderRepository, times(2)).existsByOrderNumber(any());
     }
+
+    
+    @Test
+    void getOrdersForUser_returnsOrdersFromRepository() {
+        Order order1 = new Order();
+        order1.setOrderNumber("QB-111111");
+        Order order2 = new Order();
+        order2.setOrderNumber("QB-222222");
+
+        when(orderRepository.findByUsernameOrderByCreatedAtDesc("testuser"))
+                .thenReturn(List.of(order1, order2));
+
+        List<Order> result = orderService.getOrdersForUser("testuser");
+
+        assertEquals(2, result.size());
+        assertEquals("QB-111111", result.get(0).getOrderNumber());
+        verify(orderRepository).findByUsernameOrderByCreatedAtDesc("testuser");
+    }
+
+    @Test
+    void getOrdersForUser_returnsEmptyListWhenUserHasNoOrders() {
+        when(orderRepository.findByUsernameOrderByCreatedAtDesc("newuser"))
+                .thenReturn(List.of());
+
+        List<Order> result = orderService.getOrdersForUser("newuser");
+
+        assertTrue(result.isEmpty());
+    }
 }

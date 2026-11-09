@@ -34,6 +34,10 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
+    public List<Order> getOrdersForUser(String username) {
+        return orderRepository.findByUsernameOrderByCreatedAtDesc(username);
+    }
+
     private List<OrderItem> buildItems(List<OrderItemRequest> itemRequests, Order order) {
         return itemRequests.stream().map(itemRequest -> {
             OrderItem item = new OrderItem();

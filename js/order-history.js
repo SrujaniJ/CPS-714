@@ -19,12 +19,6 @@ function historyDate(time) {
   });
 }
 
-function myOrders(username) {
-  return readSavedOrders()
-    .filter((order) => order.username === username && order.orderNumber)
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-}
-
 function historyLink(text, href) {
   const link = document.createElement("a");
   link.className = "btn-outline";
@@ -135,15 +129,27 @@ if (historyList) {
   const username = localStorage.getItem("currentUser");
 
   if (username) {
-    const orders = myOrders(username);
+    (async function () {
+      let orders = [];
 
-    if (orders.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "empty-message";
-      empty.textContent = "You haven't placed any orders yet.";
-      historyList.appendChild(empty);
-    } else {
-      orders.forEach((order) => historyList.appendChild(renderOrderCard(order)));
-    }
+      try {
+        orders = await readSavedOrders();
+      } catch (error) {
+        const failed = document.createElement("p");
+        failed.className = "empty-message";
+        failed.textContent = "Could not load order history. Is the backend running?";
+        historyList.appendChild(failed);
+        return;
+      }
+
+      if (orders.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-message";
+        empty.textContent = "You haven't placed any orders yet.";
+        historyList.appendChild(empty);
+      } else {
+        orders.forEach((order) => historyList.appendChild(renderOrderCard(order)));
+      }
+    })();
   }
 }

@@ -1,9 +1,11 @@
 package com.quickbite.backend.controller;
 
+import com.quickbite.backend.config.ClockConfig;
 import com.quickbite.backend.exception.ApiExceptionHandler;
 import com.quickbite.backend.model.Order;
 import com.quickbite.backend.repository.OrderRepository;
 import com.quickbite.backend.service.OrderService;
+import com.quickbite.backend.service.OrderStatusCalculator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -28,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // SB-05: proves the rules hold over real HTTP/JSON, not only inside the service.
 // Uses the real OrderService with a mocked repository (no database needed).
 @WebMvcTest(OrderController.class)
-@Import({OrderService.class, ApiExceptionHandler.class})
+@Import({OrderService.class, OrderStatusCalculator.class, ClockConfig.class, ApiExceptionHandler.class})
 class OrderControllerPaymentTest {
 
     @Autowired

@@ -1,9 +1,12 @@
 package com.quickbite.backend.controller;
 
 import com.quickbite.backend.dto.CreateOrderRequest;
+import com.quickbite.backend.dto.OrderStatus;
+import com.quickbite.backend.dto.OrderTrackingResponse;
 import com.quickbite.backend.dto.PaymentRequest;
 import com.quickbite.backend.model.Order;
 import com.quickbite.backend.service.OrderService;
+import com.quickbite.backend.service.OrderStatusCalculator;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,9 +24,11 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+    private final OrderStatusCalculator orderStatusCalculator;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, OrderStatusCalculator orderStatusCalculator) {
         this.orderService = orderService;
+        this.orderStatusCalculator = orderStatusCalculator;
     }
 
     @PostMapping
@@ -36,6 +41,15 @@ public class OrderController {
     public ResponseEntity<List<Order>> getOrdersForUser(@RequestParam String username) {
         List<Order> orders = orderService.getOrdersForUser(username);
         return ResponseEntity.ok(orders);
+    }
+
+    // Used by track order and confirmation. Status is calculated on every request
+    // so it moves forward over time without anything being stored. 404 if not found.
+    @GetMapping("/{orderNumber}")
+    public ResponseEntity<OrderTrackingResponse> getOrder(@PathVariable String orderNumber) {
+        Order order = orderService.getOrder(orderNumber);
+        OrderStatus status = orderStatusCalculator.calculate(order);
+        return ResponseEntity.ok(new OrderTrackingResponse(order, status));
     }
 
     // {orderNumber} is the "QB-123456" value the frontend already uses in ?order= links.

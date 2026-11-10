@@ -45,6 +45,11 @@ public class OrderService {
         return orderRepository.findByUsernameOrderByCreatedAtDesc(username);
     }
 
+    public Order getOrder(String orderNumber) {
+        return orderRepository.findByOrderNumber(orderNumber)
+                .orElseThrow(() -> new OrderNotFoundException(orderNumber));
+    }
+
     // Marks an order as paid. Only last4 is accepted and stored; a request that
     // also carries the card number, CVV or any other field is rejected, so card
     // data can't reach the database even if the frontend sends it by mistake.

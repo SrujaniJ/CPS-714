@@ -1,89 +1,32 @@
-const ORDERS_KEY = "quickbiteOrders";
+// ===== QuickBite Track Order (SB-07: backend) =====
+// Opened as track-order.html?order=<order number>, or without ?order= to show
+// the current user's most recent order.
+// Status is calculated by the backend (GET /api/orders/{number}, SB-06), so this
+// page only draws it. Needs js/order-data.js loaded first (getOrder, latestOrderNumber).
 
-function readOrders() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
-    return Array.isArray(stored) ? stored : [];
-  } catch (error) {
-    return [];
-  }
-}
+// Status moves forward over time on the server; refresh it while the page is open.
+const REFRESH_MS = 30000;
 
-function orderNumberOf(order) {
-  return order.orderNumber || order.id || order.orderId || null;
-}
-
-function orderTimeOf(order) {
-  const value = order.createdAt || order.timestamp || order.placedAt || order.date;
-  const time = typeof value === "number" ? value : Date.parse(value);
-  return isNaN(time) ? null : time;
-}
-
-function orderTypeOf(order) {
-  const type = String(order.type || order.orderType || order.deliveryType || "").toLowerCase();
-  if (type.indexOf("pick") !== -1) return "pickup";
-  return "delivery";
-}
-
-function findOrder(orders, requestedId, username) {
-  if (requestedId) {
-    const match = orders.find((order) => orderNumberOf(order) === requestedId);
-    if (match) return match;
-  }
-
-  const mine = orders.filter((order) => !order.username || order.username === username);
-  if (mine.length === 0) return null;
-
-  return mine.reduce((latest, order) =>
-    (orderTimeOf(order) || 0) >= (orderTimeOf(latest) || 0) ? order : latest
-  );
-}
-
-function getStatusForOrder(order) {
-  const type = orderTypeOf(order);
-  const steps = type === "pickup"
-    ? ["Order Placed", "Preparing", "Ready for Pickup"]
-    : ["Order Placed", "Preparing", "Out for Delivery", "Delivered"];
-
-  // Not paid yet: the restaurant hasn't started, so the order stays at step 1.
-  // (Orders from before Sprint 3 have no paid field and are treated as paid.)
-  if (order.paid === false) {
-    return { label: "Awaiting payment", stepIndex: 0, steps: steps, unpaid: true };
-  }
-
-  // The simulated timeline starts when the order was paid (or placed, for old orders).
-  const startedAt = order.paidAt || orderTimeOf(order);
-  const minutesElapsed = startedAt ? (Date.now() - startedAt) / 60000 : 0;
-
-  if (type === "pickup") {
-    if (minutesElapsed < 2) return { label: steps[0], stepIndex: 0, steps: steps };
-    if (minutesElapsed < 6) return { label: steps[1], stepIndex: 1, steps: steps };
-    return { label: steps[2], stepIndex: 2, steps: steps };
-  }
-
-  if (minutesElapsed < 2) return { label: steps[0], stepIndex: 0, steps: steps };
-  if (minutesElapsed < 6) return { label: steps[1], stepIndex: 1, steps: steps };
-  if (minutesElapsed < 15) return { label: steps[2], stepIndex: 2, steps: steps };
-  return { label: steps[3], stepIndex: 3, steps: steps };
-}
-
-function showMissing() {
+function showMissing(message) {
   document.querySelector(".status").hidden = true;
   document.querySelector(".progress").hidden = true;
-  document.getElementById("noOrderMessage").hidden = false;
+  document.getElementById("orderNumberDisplay").hidden = true;
+  const missing = document.getElementById("noOrderMessage");
+  if (message) missing.textContent = message;
+  missing.hidden = false;
 }
 
-function showOrder(order) {
-  const number = orderNumberOf(order);
+function showOrder(order, status) {
+  const number = order.orderNumber;
   document.getElementById("orderNumberDisplay").textContent = "Order #" + number;
-
-  const status = getStatusForOrder(order);
   document.getElementById("order-status").textContent = status.label;
 
   const payLink = document.getElementById("trackPayLink");
   if (status.unpaid) {
     payLink.href = "payment.html?order=" + encodeURIComponent(number);
     payLink.hidden = false;
+  } else {
+    payLink.hidden = true;
   }
 
   const stepElements = [
@@ -116,14 +59,41 @@ if (document.getElementById("order-status")) {
   if (!username) {
     window.location.href = "login.html";
   } else {
-    const orders = readOrders();
-    const requestedId = new URLSearchParams(window.location.search).get("order");
-    const order = findOrder(orders, requestedId, username);
+    (async function () {
+      let number;
+      let result;
 
-    if (order) {
-      showOrder(order);
-    } else {
-      showMissing();
-    }
+      try {
+        const requested = new URLSearchParams(window.location.search).get("order");
+        number = requested || await latestOrderNumber();
+        result = number ? await getOrder(number) : null;
+      } catch (error) {
+        showMissing("Could not load your order. Is the backend running?");
+        return;
+      }
+
+      // Unknown order or someone else's order: treat both as not found.
+      if (!result || result.order.username !== username) {
+        showMissing();
+        return;
+      }
+
+      showOrder(result.order, result.status);
+
+      // Keep the status current. A failed refresh keeps the last status shown.
+      // Stops once the order reaches its final step.
+      const timer = setInterval(async function () {
+        try {
+          const latest = await getOrder(number);
+          if (!latest) return;
+          showOrder(latest.order, latest.status);
+          if (!latest.status.unpaid && latest.status.stepIndex === latest.status.steps.length - 1) {
+            clearInterval(timer);
+          }
+        } catch (error) {
+          // backend briefly unreachable; try again next tick
+        }
+      }, REFRESH_MS);
+    })();
   }
 }

@@ -1,6 +1,6 @@
 # QuickBite shared data
 
-All app data lives in the browser's localStorage. Change a key name or an object field here first, then in code, in one PR.
+Users, the logged-in user and the cart live in the browser's localStorage. Orders live in the backend (`backend/`, Spring Boot + H2) and are reached only through `js/order-data.js`. Change a key name or an object field here first, then in code, in one PR.
 
 ## localStorage keys
 
@@ -9,7 +9,6 @@ All app data lives in the browser's localStorage. Change a key name or an object
 | `quickbiteUsers` | array of user objects | `js/auth.js` (sign up) | `js/auth.js` (login) |
 | `currentUser` | string (username) | `js/auth.js` (login) | every page that needs a logged-in user |
 | `quickbiteCart` | array of cart items | `js/cart.js` | cart, checkout |
-| `quickbiteOrders` | array of order objects | `js/order-data.js` (`createOrder`) | confirmation, track order, order history |
 
 ## User
 
@@ -27,7 +26,16 @@ All app data lives in the browser's localStorage. Change a key name or an object
 
 ## Order
 
-Created only through `createOrder()` in `js/order-data.js`.
+Stored in the backend. Created only through `createOrder()` in `js/order-data.js`.
+
+| Function in `js/order-data.js` | Endpoint | Used by |
+| --- | --- | --- |
+| `createOrder(details)` | `POST /api/orders` | checkout |
+| `readSavedOrders()` | `GET /api/orders?username=` (newest first) | order history, `latestOrderNumber()` |
+| `getOrder(number)` | `GET /api/orders/{number}` returns `{ order, status }` | payment, confirmation, track order |
+| `payOrder(number, last4)` | `POST /api/orders/{number}/pay` with `{ last4 }` only | payment |
+
+`status` is calculated by the backend on each request: `{ label, stepIndex, steps, unpaid }`.
 
 ```js
 {
@@ -38,10 +46,10 @@ Created only through `createOrder()` in `js/order-data.js`.
   type: "delivery",         // "delivery" or "pickup"
   address: "123 Yonge St",  // "" for pickup
   createdAt: 1730563200000, // ms since epoch
-  paid: false,              // set to true by the payment step
-  last4: null,              // last 4 card digits after payment; never store the full number or CVV
+  paid: false,              // set to true by POST /pay
+  last4: null,              // last 4 card digits; the API rejects a full card number or CVV
   paidAt: null              // ms since epoch, set by the payment step
 }
 ```
 
-Orders saved before Sprint 3 have no `username` or payment fields. Order history skips orders without a `username`.
+Orders saved in localStorage before the backend (key `quickbiteOrders`) are no longer read anywhere.

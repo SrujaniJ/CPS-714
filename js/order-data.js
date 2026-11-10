@@ -4,6 +4,12 @@
 
 const API_BASE = "http://localhost:8080/api";
 
+// Order endpoints:
+//   GET  /orders?username=        user's orders, newest first   -> readSavedOrders()
+//   POST /orders                  create order                  -> createOrder()
+//   GET  /orders/{number}         order + tracking status       -> getOrder()
+//   POST /orders/{number}/pay     mark paid, body { last4 }     -> payOrder()
+
 // Fetches the logged-in user's orders from the backend, newest first
 // (the backend already filters and sorts - see OrderService.getOrdersForUser).
 async function readSavedOrders() {
@@ -32,6 +38,52 @@ async function createOrder(details) {
 
   if (!response.ok) {
     throw new Error("Could not create order.");
+  }
+
+  return response.json();
+}
+
+// Fetches one order and its current tracking status (SB-06):
+//   { order: {...}, status: { label, stepIndex, steps, unpaid } }
+// Returns null if no order has that number. Throws if the backend can't be reached.
+async function getOrder(orderNumber) {
+  const response = await fetch(API_BASE + "/orders/" + encodeURIComponent(orderNumber));
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error("Could not load order.");
+  }
+  return response.json();
+}
+
+// Number of the logged-in user's newest order, or null if they have none.
+// Used when a page is opened without ?order=.
+async function latestOrderNumber() {
+  const orders = await readSavedOrders();
+  return orders.length > 0 ? orders[0].orderNumber : null;
+}
+
+// Marks an order as paid (SB-05). Only the last 4 digits are sent; the full card
+// number and CVV never leave the browser, and the backend rejects them anyway.
+// Returns the updated order. Throws an Error with the server's message on failure;
+// error.status is 409 when the order was already paid.
+async function payOrder(orderNumber, last4) {
+  const response = await fetch(API_BASE + "/orders/" + encodeURIComponent(orderNumber) + "/pay", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ last4: last4 })
+  });
+
+  if (!response.ok) {
+    let message = "Payment failed. Please try again.";
+    try {
+      const body = await response.json();
+      if (body && body.error) message = body.error;
+    } catch (error) {
+      // no JSON body; keep the default message
+    }
+    const failure = new Error(message);
+    failure.status = response.status;
+    throw failure;
   }
 
   return response.json();

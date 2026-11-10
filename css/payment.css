@@ -78,3 +78,12 @@ input.invalid {
 #success-message {
     color: green;
 }
+
+#success-message.error {
+    color: #c0392b;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

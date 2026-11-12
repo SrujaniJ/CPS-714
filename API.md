@@ -1,0 +1,112 @@
+# QuickBite Order API
+
+The Spring Boot backend in `backend/` stores orders in an H2 database and serves them at `http://localhost:8080/api`. The frontend reaches it only through `js/order-data.js`.
+
+Users, the logged-in user, menu data and the cart are not on the server; they stay in the browser's localStorage (see DATA.md).
+
+## Endpoints
+
+| Method | Path | What it does | Called from |
+| --- | --- | --- | --- |
+| POST | `/api/orders` | Create an order for a user | `createOrder()` on checkout |
+| GET | `/api/orders?username={username}` | List that user's orders, newest first | `readSavedOrders()` on order history |
+| GET | `/api/orders/{orderNumber}` | One order plus its current tracking status | `getOrder()` on payment, confirmation, track order |
+| POST | `/api/orders/{orderNumber}/pay` | Mark an order as paid | `payOrder()` on payment |
+
+`{orderNumber}` is the `QB-123456` value used in `?order=` links.
+
+## POST /api/orders
+
+Request:
+
+```json
+{
+  "username": "testuser",
+  "items": [
+    { "menuItemId": 3, "name": "Margherita Pizza", "price": 13.99, "quantity": 2 }
+  ],
+  "total": 27.98,
+  "type": "delivery",
+  "address": "350 Victoria St"
+}
+```
+
+- `type` is `"delivery"` or `"pickup"`. For pickup the address is saved as `""`.
+- The server generates `orderNumber` and `createdAt`, and starts the order as unpaid.
+
+Response `201 Created`:
+
+```json
+{
+  "orderNumber": "QB-482913",
+  "username": "testuser",
+  "items": [
+    { "id": 1, "menuItemId": 3, "name": "Margherita Pizza", "price": 13.99, "quantity": 2 }
+  ],
+  "total": 27.98,
+  "type": "delivery",
+  "address": "350 Victoria St",
+  "createdAt": 1793600000000,
+  "paid": false,
+  "last4": null,
+  "paidAt": null
+}
+```
+
+## GET /api/orders?username={username}
+
+Response `200 OK`: an array of orders in the shape above, newest first. An unknown user gets `[]`.
+
+## GET /api/orders/{orderNumber}
+
+Response `200 OK`:
+
+```json
+{
+  "order": { "orderNumber": "QB-482913", "paid": true, "last4": "9010", "...": "..." },
+  "status": {
+    "label": "Preparing",
+    "stepIndex": 1,
+    "steps": ["Order Placed", "Preparing", "Out for Delivery", "Delivered"],
+    "unpaid": false
+  }
+}
+```
+
+The status is calculated on every request, from the time since payment:
+
+| Time since payment | Pickup | Delivery |
+| --- | --- | --- |
+| Not paid | Awaiting payment (step 0, `unpaid: true`) | Awaiting payment (step 0, `unpaid: true`) |
+| Under 2 minutes | Order Placed | Order Placed |
+| 2 to 6 minutes | Preparing | Preparing |
+| 6 to 15 minutes | Ready for Pickup | Out for Delivery |
+| 15 minutes or more | Ready for Pickup | Delivered |
+
+Errors: `404` with `{ "error": "Order QB-000000 was not found." }`.
+
+## POST /api/orders/{orderNumber}/pay
+
+Request: only the last 4 digits of the card.
+
+```json
+{ "last4": "9010" }
+```
+
+Response `200 OK`: the order with `paid: true`, `last4` and `paidAt` set.
+
+Errors, as JSON `{ "error": "..." }`:
+
+| Status | When |
+| --- | --- |
+| 400 | Any field other than `last4` is sent (for example `cardNumber` or `cvv`), or `last4` is not exactly 4 digits |
+| 404 | No order has that number |
+| 409 | The order is already paid |
+
+The full card number and CVV are never sent by the frontend, and the API rejects them if they are.
+
+## Notes
+
+- CORS allows only `http://localhost:5500` and `http://127.0.0.1:5500` (VS Code Live Server). Serving the frontend any other way blocks every order call.
+- H2 runs in memory: all orders are lost when the backend restarts. The H2 console is at `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:quickbite`, user `sa`, no password).
+- There is no login on the API; any caller can list a user's orders by username. This is a known limit of the demo.

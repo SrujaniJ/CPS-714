@@ -41,7 +41,7 @@ Stored in the backend. Created only through `createOrder()` in `js/order-data.js
 {
   orderNumber: "QB-482913", // unique, shown on confirmation and used in ?order= links
   username: "jane",         // owner; order history shows only the logged-in user's orders
-  items: [ /* cart items */ ],
+  items: [ { menuItemId: 3, name: "Margherita Pizza", price: 13.99, quantity: 2 } ], // menuItemId = cart item id
   total: 25.98,
   type: "delivery",         // "delivery" or "pickup"
   address: "123 Yonge St",  // "" for pickup

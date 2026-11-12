@@ -34,7 +34,8 @@ function reorder(order) {
   const skipped = [];
 
   (order.items || []).forEach(function (item) {
-    const menuItem = menuItems.find((m) => m.id === item.id) ||
+    const menuId = item.menuItemId != null ? item.menuItemId : item.id;
+    const menuItem = menuItems.find((m) => m.id === menuId) ||
       menuItems.find((m) => m.name === item.name);
 
     if (!menuItem) {

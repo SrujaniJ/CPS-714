@@ -29,7 +29,10 @@ async function createOrder(details) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       username: localStorage.getItem("currentUser"),
-      items: details.items,
+      // The API's item field is menuItemId; the cart calls it id.
+      items: details.items.map(function (item) {
+        return { menuItemId: item.id, name: item.name, price: item.price, quantity: item.quantity };
+      }),
       total: details.total,
       type: details.type,
       address: details.address

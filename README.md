@@ -7,3 +7,36 @@ Online Food Ordering System is a project that focuses on the customer facing use
 ## Project Vision
 
 For working customers and students who want a convenient method to order food without any hassle of waiting in line during the rush hours, the Online Food Ordering System is a fast, hassle-free web based food ordering platform where the user can view the menu, place orders and track their status in real time all while sitting and completely their work stress free. Unlike waiting in line and thinking of what to order, this system gives the users a complete view at different menus to compare and order a meal from start to finish at their own time, decreasing the wait time.
+
+## Running the App
+
+QuickBite has two parts that must both be running: the Spring Boot backend (orders) and the HTML/JavaScript frontend.
+
+**Requirements:** Java 17 or later, Maven 3.9 or later, and VS Code with the Live Server extension.
+
+1. **Start the backend.** From the project folder:
+
+   ```
+   cd backend
+   mvn spring-boot:run
+   ```
+
+   Wait for `Started BackendApplication`. The API is then at `http://localhost:8080/api`.
+
+2. **Start the frontend.** Open the project folder in VS Code, right-click `login.html` and choose **Open with Live Server**. It must run on port 5500 (Live Server's default); the backend only accepts requests from `localhost:5500` or `127.0.0.1:5500`.
+
+3. **Log in** with a test account (`testuser` / `Test123!` or `admin` / `Admin123!`) or sign up.
+
+If checkout shows "Could not place order. Is the backend running?", the backend is not running or the frontend is not on port 5500.
+
+Orders are kept in an in-memory database, so they are cleared every time the backend restarts.
+
+## API and Data
+
+- [API.md](API.md): the order endpoints, request and response formats, errors and status timings.
+- [DATA.md](DATA.md): what is stored in the browser's localStorage and the order object.
+
+## Tests
+
+- Backend unit tests: `cd backend && mvn test` (37 JUnit test methods).
+- Manual test checklist for the full order flow and profile pages: [TEST-CHECKLIST.md](TEST-CHECKLIST.md).

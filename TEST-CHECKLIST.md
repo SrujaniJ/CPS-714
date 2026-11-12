@@ -63,3 +63,27 @@ Covers S3-05 (full order flow, including payment) and S3-10 (profile, order hist
 - All data is in this browser's localStorage, so it does not carry across browsers or devices (R11).
 - Passwords are stored in plain text for the demo accounts only (R12).
 - Order status is a timed simulation until the restaurant dashboard replaces it in Sprint 4 (R2).
+
+## SB-08: Re-run against the backend
+
+The cases above were run on the localStorage version (before SB-01 to SB-07). Re-run them with the backend started as in the README, using the changes below, and fill in the Result column. Cases not listed run unchanged.
+
+| ID | Change for the backend version | Expected | Result |
+| --- | --- | --- | --- |
+| TC-05-01 to TC-05-11, TC-05-13 to TC-05-16 | None | As above | |
+| TC-05-12 | Instead of DevTools localStorage, open `http://localhost:8080/api/orders/<order number>` | `order.paid` is true, `last4` is "9010", `paidAt` is set; no card number or CVV anywhere in the response | |
+| TC-05-15, TC-05-17, TC-05-18 | Place real orders instead of seeding localStorage; check tracking at the stated times after paying | Status follows the API.md timing table; unpaid orders show "Awaiting payment" with Pay now | |
+| TC-10-01 to TC-10-09, TC-10-17 | None | As above | |
+| TC-10-10 | Place orders as `testuser` and as `admin` instead of seeding them | `testuser`'s history shows only `testuser`'s orders, newest first | |
+| TC-10-11 to TC-10-16 | Use orders placed through checkout | As above | |
+| SB-01 | Stop the backend and try to check out | "Could not place order. Is the backend running?" | |
+| SB-05 | Send `POST /api/orders/<number>/pay` with `{"cardNumber":"4242424242424242","last4":"4242"}` (Postman or curl) | 400 with "Only last4 can be sent..." | |
+| SB-05 | Pay the same order twice | Second payment returns 409 | |
+| SB-04 | Reorder an order placed through checkout | Items added by menu id at today's prices | |
+| SB-02 | Restart the backend, then open order history | History is empty (in-memory database) | |
+
+Backend unit tests: run `cd backend && mvn test` and record the "Tests run" line here.
+
+| Run by | Date | Browser | mvn test result | Cases passed | Defects found |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |

@@ -27,6 +27,16 @@ public class ApiExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
+    @ExceptionHandler(InvalidStatusException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidStatus(InvalidStatusException e) {
+        return error(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(StatusTransitionException.class)
+    public ResponseEntity<Map<String, String>> handleStatusTransition(StatusTransitionException e) {
+        return error(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     private ResponseEntity<Map<String, String>> error(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(Map.of("error", message));
     }

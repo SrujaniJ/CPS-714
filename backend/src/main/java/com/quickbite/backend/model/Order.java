@@ -3,6 +3,8 @@ package com.quickbite.backend.model;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -51,6 +53,10 @@ public class Order {
     private String last4;
 
     private Long paidAt;
+
+    // set by restaurant staff (S4-01); null until staff accept or reject the order
+    @Enumerated(EnumType.STRING)
+    private StaffStatus staffStatus;
 
     public Long getId() {
         return id;
@@ -138,5 +144,13 @@ public class Order {
 
     public void setPaidAt(Long paidAt) {
         this.paidAt = paidAt;
+    }
+
+    public StaffStatus getStaffStatus() {
+        return staffStatus;
+    }
+
+    public void setStaffStatus(StaffStatus staffStatus) {
+        this.staffStatus = staffStatus;
     }
 }

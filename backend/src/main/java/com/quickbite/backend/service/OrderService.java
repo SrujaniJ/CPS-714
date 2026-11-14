@@ -3,15 +3,20 @@ package com.quickbite.backend.service;
 import com.quickbite.backend.dto.CreateOrderRequest;
 import com.quickbite.backend.dto.OrderItemRequest;
 import com.quickbite.backend.dto.PaymentRequest;
+import com.quickbite.backend.dto.StatusUpdateRequest;
 import com.quickbite.backend.exception.InvalidPaymentException;
+import com.quickbite.backend.exception.InvalidStatusException;
 import com.quickbite.backend.exception.OrderAlreadyPaidException;
 import com.quickbite.backend.exception.OrderNotFoundException;
+import com.quickbite.backend.exception.StatusTransitionException;
 import com.quickbite.backend.model.Order;
 import com.quickbite.backend.model.OrderItem;
+import com.quickbite.backend.model.StaffStatus;
 import com.quickbite.backend.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -76,6 +81,63 @@ public class OrderService {
         order.setLast4(last4);
         order.setPaidAt(System.currentTimeMillis());
         return orderRepository.save(order);
+    }
+
+    // Staff status update (S4-01). The request is checked before the order is
+    // looked up, the same as payOrder. Staff move an order one step at a time,
+    // in the order shown in StaffStatus; anything else is rejected with 409 and
+    // the order is left unchanged.
+    public Order updateStaffStatus(String orderNumber, StatusUpdateRequest request) {
+        StaffStatus next = parseStaffStatus(request);
+
+        Order order = orderRepository.findByOrderNumber(orderNumber)
+                .orElseThrow(() -> new OrderNotFoundException(orderNumber));
+        if (!order.isPaid()) {
+            throw new StatusTransitionException(
+                    "Order " + orderNumber + " has not been paid yet, so staff can't update it.");
+        }
+
+        StaffStatus current = order.getStaffStatus();
+        if (!allowedNextStatuses(current, OrderStatusCalculator.isPickup(order)).contains(next)) {
+            String from = current == null ? "placed" : current.name();
+            throw new StatusTransitionException(
+                    "Order " + orderNumber + " can't move from " + from + " to " + next.name() + ".");
+        }
+
+        order.setStaffStatus(next);
+        return orderRepository.save(order);
+    }
+
+    // Accepts the status name in any case ("preparing" or "PREPARING").
+    private StaffStatus parseStaffStatus(StatusUpdateRequest request) {
+        if (request == null || request.getStatus() == null || request.getStatus().isBlank()) {
+            throw new InvalidStatusException("status is required.");
+        }
+        try {
+            return StaffStatus.valueOf(request.getStatus().trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new InvalidStatusException("Unknown status: " + request.getStatus() + ".");
+        }
+    }
+
+    // The statuses staff may set next. Rejecting is only possible before the
+    // order is accepted; REJECTED, DELIVERED and PICKED_UP are final.
+    static List<StaffStatus> allowedNextStatuses(StaffStatus current, boolean pickup) {
+        if (current == null) {
+            return List.of(StaffStatus.ACCEPTED, StaffStatus.REJECTED);
+        }
+        switch (current) {
+            case ACCEPTED:
+                return List.of(StaffStatus.PREPARING);
+            case PREPARING:
+                return List.of(pickup ? StaffStatus.READY_FOR_PICKUP : StaffStatus.OUT_FOR_DELIVERY);
+            case OUT_FOR_DELIVERY:
+                return pickup ? List.of() : List.of(StaffStatus.DELIVERED);
+            case READY_FOR_PICKUP:
+                return pickup ? List.of(StaffStatus.PICKED_UP) : List.of();
+            default:
+                return List.of();
+        }
     }
 
     private List<OrderItem> buildItems(List<OrderItemRequest> itemRequests, Order order) {

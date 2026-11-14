@@ -12,6 +12,7 @@ Users, the logged-in user, menu data and the cart are not on the server; they st
 | GET | `/api/orders?username={username}` | List that user's orders, newest first | `readSavedOrders()` on order history |
 | GET | `/api/orders/{orderNumber}` | One order plus its current tracking status | `getOrder()` on payment, confirmation, track order |
 | POST | `/api/orders/{orderNumber}/pay` | Mark an order as paid | `payOrder()` on payment |
+| PATCH | `/api/orders/{orderNumber}/status` | Staff move an order to its next status | staff dashboard (S4-04, S4-05) |
 
 `{orderNumber}` is the `QB-123456` value used in `?order=` links.
 
@@ -49,7 +50,8 @@ Response `201 Created`:
   "createdAt": 1793600000000,
   "paid": false,
   "last4": null,
-  "paidAt": null
+  "paidAt": null,
+  "staffStatus": null
 }
 ```
 
@@ -105,8 +107,38 @@ Errors, as JSON `{ "error": "..." }`:
 
 The full card number and CVV are never sent by the frontend, and the API rejects them if they are.
 
+## PATCH /api/orders/{orderNumber}/status
+
+Used by restaurant staff. Request:
+
+```json
+{ "status": "PREPARING" }
+```
+
+Response `200 OK`: the order with `staffStatus` set.
+
+A new order has `staffStatus: null` (placed, not yet seen by staff). Staff move it one step at a time:
+
+| Order type | Steps |
+| --- | --- |
+| Delivery | `null` -> `ACCEPTED` -> `PREPARING` -> `OUT_FOR_DELIVERY` -> `DELIVERED` |
+| Pickup | `null` -> `ACCEPTED` -> `PREPARING` -> `READY_FOR_PICKUP` -> `PICKED_UP` |
+| Either | `null` -> `REJECTED` |
+
+`REJECTED`, `DELIVERED` and `PICKED_UP` are final. The status name is not case-sensitive.
+
+Errors, as JSON `{ "error": "..." }`:
+
+| Status | When |
+| --- | --- |
+| 400 | `status` is missing or is not one of the names above |
+| 404 | No order has that number |
+| 409 | The order is unpaid, the step is skipped or goes backwards, the status belongs to the other order type, the order is already rejected or finished, or an accepted order is rejected |
+
+Until S4-02, `GET /api/orders/{orderNumber}` still calculates the tracking status from time and ignores `staffStatus`.
+
 ## Notes
 
-- CORS allows only `http://localhost:5500` and `http://127.0.0.1:5500` (VS Code Live Server). Serving the frontend any other way blocks every order call.
+- CORS allows GET, POST, PUT, PATCH and DELETE requests, only from `http://localhost:5500` and `http://127.0.0.1:5500` (VS Code Live Server). Serving the frontend any other way blocks every order call.
 - H2 runs in memory: all orders are lost when the backend restarts. The H2 console is at `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:quickbite`, user `sa`, no password).
 - There is no login on the API; any caller can list a user's orders by username. This is a known limit of the demo.

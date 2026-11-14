@@ -34,6 +34,7 @@ Stored in the backend. Created only through `createOrder()` in `js/order-data.js
 | `readSavedOrders()` | `GET /api/orders?username=` (newest first) | order history, `latestOrderNumber()` |
 | `getOrder(number)` | `GET /api/orders/{number}` returns `{ order, status }` | payment, confirmation, track order |
 | `payOrder(number, last4)` | `POST /api/orders/{number}/pay` with `{ last4 }` only | payment |
+| (S4-04) | `PATCH /api/orders/{number}/status` with `{ status }` | staff dashboard |
 
 `status` is calculated by the backend on each request: `{ label, stepIndex, steps, unpaid }`.
 
@@ -48,7 +49,8 @@ Stored in the backend. Created only through `createOrder()` in `js/order-data.js
   createdAt: 1730563200000, // ms since epoch
   paid: false,              // set to true by POST /pay
   last4: null,              // last 4 card digits; the API rejects a full card number or CVV
-  paidAt: null              // ms since epoch, set by the payment step
+  paidAt: null,             // ms since epoch, set by the payment step
+  staffStatus: null         // set by staff: ACCEPTED, REJECTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED, READY_FOR_PICKUP, PICKED_UP (see API.md)
 }
 ```
 

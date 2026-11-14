@@ -4,12 +4,14 @@ import com.quickbite.backend.dto.CreateOrderRequest;
 import com.quickbite.backend.dto.OrderStatus;
 import com.quickbite.backend.dto.OrderTrackingResponse;
 import com.quickbite.backend.dto.PaymentRequest;
+import com.quickbite.backend.dto.StatusUpdateRequest;
 import com.quickbite.backend.model.Order;
 import com.quickbite.backend.service.OrderService;
 import com.quickbite.backend.service.OrderStatusCalculator;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -58,6 +60,16 @@ public class OrderController {
     public ResponseEntity<Order> payOrder(@PathVariable String orderNumber,
                                           @RequestBody PaymentRequest request) {
         Order order = orderService.payOrder(orderNumber, request);
+        return ResponseEntity.ok(order);
+    }
+
+    // Staff status update from the staff dashboard (S4-01), e.g. { "status": "PREPARING" }.
+    // Moves the order one step at a time; 400 for an unknown status, 404 for an
+    // unknown order, 409 if the order is unpaid or the step isn't allowed.
+    @PatchMapping("/{orderNumber}/status")
+    public ResponseEntity<Order> updateStaffStatus(@PathVariable String orderNumber,
+                                                   @RequestBody StatusUpdateRequest request) {
+        Order order = orderService.updateStaffStatus(orderNumber, request);
         return ResponseEntity.ok(order);
     }
 }

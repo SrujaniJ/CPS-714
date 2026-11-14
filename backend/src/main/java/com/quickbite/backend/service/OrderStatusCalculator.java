@@ -58,7 +58,8 @@ public class OrderStatusCalculator {
     }
 
     // Same rule as the frontend: anything containing "pick" is pickup, everything else is delivery.
-    private boolean isPickup(Order order) {
+    // Also used by OrderService for staff status updates.
+    static boolean isPickup(Order order) {
         return order.getType() != null && order.getType().toLowerCase().contains("pick");
     }
 

@@ -2,74 +2,76 @@ package com.quickbite.backend.service;
 
 import com.quickbite.backend.dto.OrderStatus;
 import com.quickbite.backend.model.Order;
+import com.quickbite.backend.model.StaffStatus;
 import org.springframework.stereotype.Component;
 
-import java.time.Clock;
 import java.util.List;
 
-// Server-side version of getStatusForOrder() from js/track-order.js.
-// There is no real restaurant, so status is simulated from elapsed time:
-//   pickup:   Order Placed (<2 min) -> Preparing (<6 min) -> Ready for Pickup
-//   delivery: Order Placed (<2 min) -> Preparing (<6 min) -> Out for Delivery (<15 min) -> Delivered
-// The clock starts when the order is paid. Unpaid orders stay on step 1.
+// Tracking status shown to the customer (track order, confirmation).
+// Since S4-02 it comes from the status restaurant staff set (S4-01), not from
+// elapsed time: a paid order stays on "Order Placed" until staff move it.
+//
+//   staffStatus        step  delivery label        pickup label
+//   (none)             0     Order Placed          Order Placed
+//   ACCEPTED           0     Order Accepted        Order Accepted
+//   PREPARING          1     Preparing             Preparing
+//   OUT_FOR_DELIVERY   2     Out for Delivery      -
+//   READY_FOR_PICKUP   2     -                     Ready for Pickup
+//   DELIVERED          3     Delivered             -
+//   PICKED_UP          3     -                     Picked Up
+//   REJECTED           0     Rejected by the restaurant (rejected: true)
+//
+// Unpaid orders stay on step 0 as "Awaiting payment" whatever staff status they have.
 @Component
 public class OrderStatusCalculator {
 
     static final List<String> PICKUP_STEPS =
-            List.of("Order Placed", "Preparing", "Ready for Pickup");
+            List.of("Order Placed", "Preparing", "Ready for Pickup", "Picked Up");
     static final List<String> DELIVERY_STEPS =
             List.of("Order Placed", "Preparing", "Out for Delivery", "Delivered");
 
     static final String AWAITING_PAYMENT = "Awaiting payment";
-
-    private static final long MINUTE_MS = 60_000L;
-    private static final long PREPARING_AT = 2 * MINUTE_MS;
-    private static final long THIRD_STEP_AT = 6 * MINUTE_MS;
-    private static final long DELIVERED_AT = 15 * MINUTE_MS;
-
-    private final Clock clock;
-
-    public OrderStatusCalculator(Clock clock) {
-        this.clock = clock;
-    }
+    static final String ACCEPTED_LABEL = "Order Accepted";
+    static final String REJECTED_LABEL = "Rejected by the restaurant";
 
     public OrderStatus calculate(Order order) {
-        boolean pickup = isPickup(order);
-        List<String> steps = pickup ? PICKUP_STEPS : DELIVERY_STEPS;
+        List<String> steps = isPickup(order) ? PICKUP_STEPS : DELIVERY_STEPS;
 
         // Not paid yet: the restaurant hasn't started.
         if (!order.isPaid()) {
-            return new OrderStatus(AWAITING_PAYMENT, 0, steps, true);
+            return new OrderStatus(AWAITING_PAYMENT, 0, steps, true, false);
         }
 
-        long elapsed = elapsedSinceStart(order);
-        int stepIndex;
-        if (elapsed < PREPARING_AT) {
-            stepIndex = 0;
-        } else if (elapsed < THIRD_STEP_AT) {
-            stepIndex = 1;
-        } else if (pickup || elapsed < DELIVERED_AT) {
-            stepIndex = 2;
-        } else {
-            stepIndex = 3;
+        StaffStatus staffStatus = order.getStaffStatus();
+        if (staffStatus == null) {
+            return new OrderStatus(steps.get(0), 0, steps, false, false);
         }
 
-        return new OrderStatus(steps.get(stepIndex), stepIndex, steps, false);
+        switch (staffStatus) {
+            case REJECTED:
+                return new OrderStatus(REJECTED_LABEL, 0, steps, false, true);
+            case ACCEPTED:
+                return new OrderStatus(ACCEPTED_LABEL, 0, steps, false, false);
+            case PREPARING:
+                return onStep(steps, 1);
+            case OUT_FOR_DELIVERY:
+            case READY_FOR_PICKUP:
+                return onStep(steps, 2);
+            case DELIVERED:
+            case PICKED_UP:
+                return onStep(steps, 3);
+            default:
+                return onStep(steps, 0);
+        }
+    }
+
+    private OrderStatus onStep(List<String> steps, int stepIndex) {
+        return new OrderStatus(steps.get(stepIndex), stepIndex, steps, false, false);
     }
 
     // Same rule as the frontend: anything containing "pick" is pickup, everything else is delivery.
     // Also used by OrderService for staff status updates.
     static boolean isPickup(Order order) {
         return order.getType() != null && order.getType().toLowerCase().contains("pick");
-    }
-
-    // Timeline starts at paidAt, falling back to createdAt. A start time in the
-    // future (clock skew) counts as 0 so the order never skips ahead.
-    private long elapsedSinceStart(Order order) {
-        Long startedAt = order.getPaidAt() != null ? order.getPaidAt() : order.getCreatedAt();
-        if (startedAt == null) {
-            return 0;
-        }
-        return Math.max(0, clock.millis() - startedAt);
     }
 }

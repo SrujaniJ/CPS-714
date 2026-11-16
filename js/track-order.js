@@ -30,6 +30,12 @@ function showOrder(order, status) {
     payLink.hidden = true;
   }
 
+  // Rejected by the restaurant (S4-05): explain it and hide the progress steps.
+  const rejected = Boolean(status.rejected);
+  document.querySelector(".status").classList.toggle("rejected", rejected);
+  document.getElementById("rejectedNote").hidden = !rejected;
+  document.querySelector(".progress").hidden = rejected;
+
   const stepElements = [
     document.getElementById("step1"),
     document.getElementById("step2"),

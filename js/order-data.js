@@ -10,6 +10,7 @@ const API_BASE = "http://localhost:8080/api";
 //   GET  /orders/{number}         order + tracking status       -> getOrder()
 //   POST /orders/{number}/pay     mark paid, body { last4 }     -> payOrder()
 //   GET  /orders/queue            staff queue, oldest first     -> getStaffQueue()
+//   PATCH /orders/{number}/status staff status, body { status } -> updateStaffStatus()
 
 // Fetches the logged-in user's orders from the backend, newest first
 // (the backend already filters and sorts - see OrderService.getOrdersForUser).
@@ -100,5 +101,32 @@ async function getStaffQueue() {
   if (!response.ok) {
     throw new Error("Could not load the order queue.");
   }
+  return response.json();
+}
+
+// Moves an order to its next staff status (S4-01/S4-05), e.g. "PREPARING".
+// Returns the updated order. Throws an Error with the server's message on failure;
+// error.status is 409 when the step isn't allowed (for example another staff
+// window already moved the order) and 404 when the order doesn't exist.
+async function updateStaffStatus(orderNumber, status) {
+  const response = await fetch(API_BASE + "/orders/" + encodeURIComponent(orderNumber) + "/status", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: status })
+  });
+
+  if (!response.ok) {
+    let message = "Could not update the order. Please try again.";
+    try {
+      const body = await response.json();
+      if (body && body.error) message = body.error;
+    } catch (error) {
+      // no JSON body; keep the default message
+    }
+    const failure = new Error(message);
+    failure.status = response.status;
+    throw failure;
+  }
+
   return response.json();
 }

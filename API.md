@@ -13,7 +13,7 @@ Users, the logged-in user, menu data and the cart are not on the server; they st
 | GET | `/api/orders/{orderNumber}` | One order plus its current tracking status | `getOrder()` on payment, confirmation, track order |
 | POST | `/api/orders/{orderNumber}/pay` | Mark an order as paid | `payOrder()` on payment |
 | GET | `/api/orders/queue` | Paid orders staff still have to act on, oldest first | `getStaffQueue()` on the staff dashboard |
-| PATCH | `/api/orders/{orderNumber}/status` | Staff move an order to its next status | staff dashboard (S4-04, S4-05) |
+| PATCH | `/api/orders/{orderNumber}/status` | Staff move an order to its next status | `updateStaffStatus()` on the staff dashboard |
 
 `{orderNumber}` is the `QB-123456` value used in `?order=` links.
 

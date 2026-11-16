@@ -35,7 +35,7 @@ Stored in the backend. Created only through `createOrder()` in `js/order-data.js
 | `getOrder(number)` | `GET /api/orders/{number}` returns `{ order, status }` | payment, confirmation, track order |
 | `payOrder(number, last4)` | `POST /api/orders/{number}/pay` with `{ last4 }` only | payment |
 | `getStaffQueue()` | `GET /api/orders/queue` (paid, not rejected or finished, oldest first) | staff dashboard |
-| (S4-04) | `PATCH /api/orders/{number}/status` with `{ status }` | staff dashboard |
+| `updateStaffStatus(number, status)` | `PATCH /api/orders/{number}/status` with `{ status }` | staff dashboard |
 
 `status` is worked out by the backend on each request from the order's `staffStatus`: `{ label, stepIndex, steps, unpaid, rejected }` (see API.md).
 

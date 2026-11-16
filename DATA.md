@@ -16,7 +16,7 @@ Users, the logged-in user and the cart live in the browser's localStorage. Order
 { fullname: "Jane Doe", email: "jane@example.com", username: "jane", password: "Demo123!" }
 ```
 
-`username` is unique and is the user's id. The two hardcoded test accounts (`testuser`, `admin`) have only `username` and `password`.
+`username` is unique and is the user's id. The two hardcoded test accounts in `js/auth.js` have only `username`, `password` and, for staff, `role`: `testuser` is a customer, `admin` has `role: "staff"` and logs in to the staff dashboard (`staff-orders.html`). Sign-ups are always customers. Staff pages check the role with `isStaffUser(username)` from `js/auth.js`.
 
 ## Cart item
 
@@ -34,7 +34,7 @@ Stored in the backend. Created only through `createOrder()` in `js/order-data.js
 | `readSavedOrders()` | `GET /api/orders?username=` (newest first) | order history, `latestOrderNumber()` |
 | `getOrder(number)` | `GET /api/orders/{number}` returns `{ order, status }` | payment, confirmation, track order |
 | `payOrder(number, last4)` | `POST /api/orders/{number}/pay` with `{ last4 }` only | payment |
-| (S4-04) | `GET /api/orders/queue` (paid, not rejected or finished, oldest first) | staff dashboard |
+| `getStaffQueue()` | `GET /api/orders/queue` (paid, not rejected or finished, oldest first) | staff dashboard |
 | (S4-04) | `PATCH /api/orders/{number}/status` with `{ status }` | staff dashboard |
 
 `status` is worked out by the backend on each request from the order's `staffStatus`: `{ label, stepIndex, steps, unpaid, rejected }` (see API.md).

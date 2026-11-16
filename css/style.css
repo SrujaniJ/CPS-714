@@ -470,3 +470,31 @@ body.page-wide {
   background-color: #e5f4e4;
   color: #2e6b2e;
 }
+
+.staff-actions {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.staff-action {
+  width: auto;
+  margin-top: 0;
+  padding: 8px 18px;
+  font-size: 0.9rem;
+}
+
+.staff-action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.staff-reject {
+  background-color: #c0392b;
+}
+
+.staff-confirm-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #c0392b;
+}
+

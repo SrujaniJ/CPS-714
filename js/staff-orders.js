@@ -1,6 +1,9 @@
-// ===== QuickBite Staff Orders (S4-04) =====
+// ===== QuickBite Staff Orders (S4-04, S4-05) =====
 // Staff dashboard: lists paid orders that still need work, oldest first, so
 // staff prepare them in the order they came in. Reads GET /api/orders/queue.
+// S4-05: each card has the buttons for its next step, which call
+// PATCH /api/orders/{number}/status. The customer's tracking page reads the
+// same status (S4-02).
 // Needs js/menu-data.js, js/auth.js and js/order-data.js loaded first.
 // Customers are sent back to home.html; logged-out visitors to login (auth.js).
 
@@ -50,6 +53,109 @@ function textElement(tag, className, text) {
   return element;
 }
 
+// The next step(s) staff can take, matching the backend's allowed transitions
+// (OrderService.allowedNextStatuses). Reject is only offered on new orders.
+function nextActions(order) {
+  const pickup = String(order.type || "").toLowerCase().includes("pick");
+  switch (order.staffStatus) {
+    case null:
+    case undefined:
+      return [
+        { status: "ACCEPTED", label: "Accept" },
+        { status: "REJECTED", label: "Reject", reject: true }
+      ];
+    case "ACCEPTED":
+      return [{ status: "PREPARING", label: "Start preparing" }];
+    case "PREPARING":
+      return pickup
+        ? [{ status: "READY_FOR_PICKUP", label: "Ready for pickup" }]
+        : [{ status: "OUT_FOR_DELIVERY", label: "Out for delivery" }];
+    case "OUT_FOR_DELIVERY":
+      return [{ status: "DELIVERED", label: "Mark delivered" }];
+    case "READY_FOR_PICKUP":
+      return [{ status: "PICKED_UP", label: "Mark picked up" }];
+    default:
+      return [];
+  }
+}
+
+// While a request is running or a reject is waiting for confirmation, the
+// 10s refresh is skipped so it doesn't redraw the card under the staff member.
+let queueBusy = false;
+
+function actionButton(text, className) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = text;
+  return button;
+}
+
+function cardNote(card, text) {
+  let note = card.querySelector(".history-note");
+  if (!note) {
+    note = textElement("p", "history-note", "");
+    card.appendChild(note);
+  }
+  note.textContent = text;
+}
+
+async function applyStatus(order, status, card) {
+  queueBusy = true;
+  card.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+  try {
+    await updateStaffStatus(order.orderNumber, status);
+    queueBusy = false;
+    await loadQueue();
+  } catch (error) {
+    queueBusy = false;
+    if (error.status === 409 || error.status === 404) {
+      // Someone else already moved or removed it: show the latest queue, then the reason.
+      await loadQueue();
+      const fresh = document.querySelector('[data-order-number="' + order.orderNumber + '"]');
+      if (fresh) cardNote(fresh, "This order was already updated somewhere else. Its latest status is shown.");
+    } else {
+      card.querySelectorAll("button").forEach((button) => { button.disabled = false; });
+      cardNote(card, error.message || "Could not update the order. Is the backend running?");
+    }
+  }
+}
+
+// Reject asks for a second click on the page (no browser dialog).
+function askToReject(order, card, actions) {
+  queueBusy = true;
+  actions.replaceChildren();
+  actions.appendChild(textElement("span", "staff-confirm-text", "Reject this order?"));
+
+  const confirm = actionButton("Yes, reject", "btn-primary staff-action staff-reject");
+  confirm.addEventListener("click", () => applyStatus(order, "REJECTED", card));
+  const cancel = actionButton("Cancel", "btn-outline staff-action");
+  cancel.addEventListener("click", () => {
+    queueBusy = false;
+    fillActions(order, card, actions);
+  });
+
+  actions.appendChild(confirm);
+  actions.appendChild(cancel);
+}
+
+function fillActions(order, card, actions) {
+  actions.replaceChildren();
+  nextActions(order).forEach((action) => {
+    const button = actionButton(action.label,
+      action.reject ? "btn-outline staff-action" : "btn-primary staff-action");
+    button.dataset.status = action.status;
+    button.addEventListener("click", () => {
+      if (action.reject) {
+        askToReject(order, card, actions);
+      } else {
+        applyStatus(order, action.status, card);
+      }
+    });
+    actions.appendChild(button);
+  });
+}
+
 function orderCard(order) {
   const card = document.createElement("div");
   card.className = "history-card staff-order";
@@ -78,6 +184,11 @@ function orderCard(order) {
     .join(", ");
   card.appendChild(textElement("p", "history-items", items || "No items"));
   card.appendChild(textElement("p", "history-total", staffPrice(order.total)));
+
+  const actions = document.createElement("div");
+  actions.className = "history-actions staff-actions";
+  fillActions(order, card, actions);
+  card.appendChild(actions);
 
   return card;
 }
@@ -124,7 +235,9 @@ if (document.getElementById("staffQueue")) {
     window.location.href = "home.html";
   } else if (username) {
     loadQueue();
-    setInterval(loadQueue, QUEUE_REFRESH_MS);
+    setInterval(() => {
+      if (!queueBusy) loadQueue();
+    }, QUEUE_REFRESH_MS);
   }
   // No username: auth.js has already sent the visitor to login.html.
 }

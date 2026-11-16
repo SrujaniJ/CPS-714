@@ -45,6 +45,14 @@ public class OrderController {
         return ResponseEntity.ok(orders);
     }
 
+    // Staff order queue for the staff dashboard (S4-03): paid orders that are not
+    // rejected or finished, oldest first. "/queue" is matched before "/{orderNumber}"
+    // because Spring prefers a literal path segment over a path variable.
+    @GetMapping("/queue")
+    public ResponseEntity<List<Order>> getStaffQueue() {
+        return ResponseEntity.ok(orderService.getStaffQueue());
+    }
+
     // Used by track order and confirmation. Status is calculated on every request
     // so it moves forward over time without anything being stored. 404 if not found.
     @GetMapping("/{orderNumber}")

@@ -25,7 +25,7 @@ QuickBite has two parts that must both be running: the Spring Boot backend (orde
 
 2. **Start the frontend.** Open the project folder in VS Code, right-click `login.html` and choose **Open with Live Server**. It must run on port 5500 (Live Server's default); the backend only accepts requests from `localhost:5500` or `127.0.0.1:5500`.
 
-3. **Log in** with a test account (`testuser` / `Test123!` or `admin` / `Admin123!`) or sign up.
+3. **Log in** with a test account or sign up. `testuser` / `Test123!` is a customer; `admin` / `Admin123!` is restaurant staff and opens the staff dashboard (`staff-orders.html`).
 
 If checkout shows "Could not place order. Is the backend running?", the backend is not running or the frontend is not on port 5500.
 

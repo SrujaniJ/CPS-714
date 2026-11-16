@@ -9,6 +9,7 @@ const API_BASE = "http://localhost:8080/api";
 //   POST /orders                  create order                  -> createOrder()
 //   GET  /orders/{number}         order + tracking status       -> getOrder()
 //   POST /orders/{number}/pay     mark paid, body { last4 }     -> payOrder()
+//   GET  /orders/queue            staff queue, oldest first     -> getStaffQueue()
 
 // Fetches the logged-in user's orders from the backend, newest first
 // (the backend already filters and sorts - see OrderService.getOrdersForUser).
@@ -89,5 +90,15 @@ async function payOrder(orderNumber, last4) {
     throw failure;
   }
 
+  return response.json();
+}
+
+// Staff order queue (S4-03/S4-04): paid orders that are not rejected or
+// finished, oldest first. Throws if the backend can't be reached.
+async function getStaffQueue() {
+  const response = await fetch(API_BASE + "/orders/queue");
+  if (!response.ok) {
+    throw new Error("Could not load the order queue.");
+  }
   return response.json();
 }

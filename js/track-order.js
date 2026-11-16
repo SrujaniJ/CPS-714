@@ -4,8 +4,9 @@
 // Status is calculated by the backend (GET /api/orders/{number}, SB-06), so this
 // page only draws it. Needs js/order-data.js loaded first (getOrder, latestOrderNumber).
 
-// Status moves forward over time on the server; refresh it while the page is open.
-const REFRESH_MS = 30000;
+// Status changes when restaurant staff update the order (S4-02); refresh it while
+// the page is open so the customer sees each step without reloading.
+const REFRESH_MS = 10000;
 
 function showMissing(message) {
   document.querySelector(".status").hidden = true;
@@ -81,13 +82,14 @@ if (document.getElementById("order-status")) {
       showOrder(result.order, result.status);
 
       // Keep the status current. A failed refresh keeps the last status shown.
-      // Stops once the order reaches its final step.
+      // Stops once the order reaches its final step or is rejected.
       const timer = setInterval(async function () {
         try {
           const latest = await getOrder(number);
           if (!latest) return;
           showOrder(latest.order, latest.status);
-          if (!latest.status.unpaid && latest.status.stepIndex === latest.status.steps.length - 1) {
+          const finished = !latest.status.unpaid && latest.status.stepIndex === latest.status.steps.length - 1;
+          if (finished || latest.status.rejected) {
             clearInterval(timer);
           }
         } catch (error) {

@@ -1,6 +1,5 @@
 package com.quickbite.backend.controller;
 
-import com.quickbite.backend.config.ClockConfig;
 import com.quickbite.backend.exception.ApiExceptionHandler;
 import com.quickbite.backend.model.Order;
 import com.quickbite.backend.model.StaffStatus;
@@ -29,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // S4-01: PATCH /api/orders/{orderNumber}/status over real HTTP/JSON.
 // Uses the real OrderService with a mocked repository (no database needed).
 @WebMvcTest(OrderController.class)
-@Import({OrderService.class, OrderStatusCalculator.class, ClockConfig.class, ApiExceptionHandler.class})
+@Import({OrderService.class, OrderStatusCalculator.class, ApiExceptionHandler.class})
 class OrderControllerStatusTest {
 
     @Autowired

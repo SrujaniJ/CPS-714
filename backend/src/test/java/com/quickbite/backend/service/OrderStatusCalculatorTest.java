@@ -2,45 +2,43 @@ package com.quickbite.backend.service;
 
 import com.quickbite.backend.dto.OrderStatus;
 import com.quickbite.backend.model.Order;
+import com.quickbite.backend.model.StaffStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// SB-06: time-based status, paid/unpaid handling, pickup vs delivery steps.
-// The clock is frozen at NOW so every boundary can be checked exactly.
+// S4-02 (replaces the SB-06 time-based tests): the customer's tracking status
+// follows the status restaurant staff set; paid/unpaid handling and pickup vs
+// delivery steps are unchanged from SB-06.
 class OrderStatusCalculatorTest {
 
-    private static final long NOW = 1_762_800_000_000L;
     private static final long MINUTE = 60_000L;
 
-    private final OrderStatusCalculator calculator =
-            new OrderStatusCalculator(Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC));
+    private final OrderStatusCalculator calculator = new OrderStatusCalculator();
 
-    private Order paidOrder(String type, long paidMsAgo) {
+    private Order paidOrder(String type, StaffStatus staffStatus) {
         Order order = new Order();
         order.setOrderNumber("QB-123456");
         order.setType(type);
-        order.setCreatedAt(NOW - paidMsAgo - MINUTE);
+        order.setCreatedAt(System.currentTimeMillis() - 60 * MINUTE);
         order.setPaid(true);
         order.setLast4("4242");
-        order.setPaidAt(NOW - paidMsAgo);
+        order.setPaidAt(System.currentTimeMillis() - 59 * MINUTE);
+        order.setStaffStatus(staffStatus);
         return order;
     }
 
-    private Order unpaidOrder(String type, long createdMsAgo) {
+    private Order unpaidOrder(String type) {
         Order order = new Order();
         order.setOrderNumber("QB-123456");
         order.setType(type);
-        order.setCreatedAt(NOW - createdMsAgo);
+        order.setCreatedAt(System.currentTimeMillis() - 60 * MINUTE);
         order.setPaid(false);
         return order;
     }
@@ -49,17 +47,18 @@ class OrderStatusCalculatorTest {
 
     @Test
     void unpaidDeliveryOrder_staysOnFirstStepWithAwaitingPayment() {
-        OrderStatus status = calculator.calculate(unpaidOrder("delivery", 60 * MINUTE));
+        OrderStatus status = calculator.calculate(unpaidOrder("delivery"));
 
         assertEquals("Awaiting payment", status.getLabel());
         assertEquals(0, status.getStepIndex());
         assertTrue(status.isUnpaid());
+        assertFalse(status.isRejected());
         assertEquals(OrderStatusCalculator.DELIVERY_STEPS, status.getSteps());
     }
 
     @Test
     void unpaidPickupOrder_staysOnFirstStepWithPickupSteps() {
-        OrderStatus status = calculator.calculate(unpaidOrder("pickup", 60 * MINUTE));
+        OrderStatus status = calculator.calculate(unpaidOrder("pickup"));
 
         assertEquals("Awaiting payment", status.getLabel());
         assertEquals(0, status.getStepIndex());
@@ -67,95 +66,97 @@ class OrderStatusCalculatorTest {
         assertEquals(OrderStatusCalculator.PICKUP_STEPS, status.getSteps());
     }
 
-    // ----- Paid: timeline and boundaries -----
-
-    @ParameterizedTest(name = "pickup paid {0} ms ago -> step {1} ({2})")
-    @CsvSource({
-            "0,       0, Order Placed",
-            "119999,  0, Order Placed",
-            "120000,  1, Preparing",
-            "359999,  1, Preparing",
-            "360000,  2, Ready for Pickup",
-            "3600000, 2, Ready for Pickup"
-    })
-    void paidPickupOrder_followsPickupTimeline(long paidMsAgo, int expectedStep, String expectedLabel) {
-        OrderStatus status = calculator.calculate(paidOrder("pickup", paidMsAgo));
-
-        assertEquals(expectedStep, status.getStepIndex());
-        assertEquals(expectedLabel, status.getLabel());
-        assertFalse(status.isUnpaid());
-        assertEquals(3, status.getSteps().size());
-    }
-
-    @ParameterizedTest(name = "delivery paid {0} ms ago -> step {1} ({2})")
-    @CsvSource({
-            "0,       0, Order Placed",
-            "119999,  0, Order Placed",
-            "120000,  1, Preparing",
-            "359999,  1, Preparing",
-            "360000,  2, Out for Delivery",
-            "899999,  2, Out for Delivery",
-            "900000,  3, Delivered",
-            "3600000, 3, Delivered"
-    })
-    void paidDeliveryOrder_followsDeliveryTimeline(long paidMsAgo, int expectedStep, String expectedLabel) {
-        OrderStatus status = calculator.calculate(paidOrder("delivery", paidMsAgo));
-
-        assertEquals(expectedStep, status.getStepIndex());
-        assertEquals(expectedLabel, status.getLabel());
-        assertFalse(status.isUnpaid());
-        assertEquals(4, status.getSteps().size());
-    }
-
-    // ----- Where the timeline starts -----
-
     @Test
-    void timelineStartsAtPaidAtNotCreatedAt() {
-        // Placed an hour ago but only just paid: should be at the start, not Delivered.
-        Order order = paidOrder("delivery", 0);
-        order.setCreatedAt(NOW - 60 * MINUTE);
+    void unpaidOrder_ignoresAnyStaffStatus() {
+        Order order = unpaidOrder("delivery");
+        order.setStaffStatus(StaffStatus.PREPARING);
 
         OrderStatus status = calculator.calculate(order);
 
-        assertEquals(0, status.getStepIndex());
+        assertEquals("Awaiting payment", status.getLabel());
+        assertTrue(status.isUnpaid());
+    }
+
+    // ----- Paid, not yet seen by staff -----
+
+    @Test
+    void paidOrderWithNoStaffStatus_staysOnOrderPlacedHowEverLongAgoItWasPaid() {
+        OrderStatus status = calculator.calculate(paidOrder("delivery", null));
+
         assertEquals("Order Placed", status.getLabel());
-    }
-
-    @Test
-    void paidOrderWithoutPaidAt_fallsBackToCreatedAt() {
-        Order order = paidOrder("delivery", 0);
-        order.setPaidAt(null);
-        order.setCreatedAt(NOW - 7 * MINUTE);
-
-        OrderStatus status = calculator.calculate(order);
-
-        assertEquals(2, status.getStepIndex());
-        assertEquals("Out for Delivery", status.getLabel());
-    }
-
-    @Test
-    void paidAtInTheFuture_staysOnFirstStep() {
-        Order order = paidOrder("delivery", 0);
-        order.setPaidAt(NOW + 10 * MINUTE);
-
-        OrderStatus status = calculator.calculate(order);
-
         assertEquals(0, status.getStepIndex());
+        assertFalse(status.isUnpaid());
+        assertFalse(status.isRejected());
+    }
+
+    // ----- Paid, staff status set -----
+
+    @ParameterizedTest(name = "delivery {0} -> step {1} ({2})")
+    @CsvSource({
+            "ACCEPTED,         0, Order Accepted",
+            "PREPARING,        1, Preparing",
+            "OUT_FOR_DELIVERY, 2, Out for Delivery",
+            "DELIVERED,        3, Delivered"
+    })
+    void deliveryOrder_followsStaffStatus(StaffStatus staffStatus, int expectedStep, String expectedLabel) {
+        OrderStatus status = calculator.calculate(paidOrder("delivery", staffStatus));
+
+        assertEquals(expectedStep, status.getStepIndex());
+        assertEquals(expectedLabel, status.getLabel());
+        assertFalse(status.isUnpaid());
+        assertFalse(status.isRejected());
+        assertEquals(OrderStatusCalculator.DELIVERY_STEPS, status.getSteps());
+    }
+
+    @ParameterizedTest(name = "pickup {0} -> step {1} ({2})")
+    @CsvSource({
+            "ACCEPTED,         0, Order Accepted",
+            "PREPARING,        1, Preparing",
+            "READY_FOR_PICKUP, 2, Ready for Pickup",
+            "PICKED_UP,        3, Picked Up"
+    })
+    void pickupOrder_followsStaffStatus(StaffStatus staffStatus, int expectedStep, String expectedLabel) {
+        OrderStatus status = calculator.calculate(paidOrder("pickup", staffStatus));
+
+        assertEquals(expectedStep, status.getStepIndex());
+        assertEquals(expectedLabel, status.getLabel());
+        assertFalse(status.isUnpaid());
+        assertFalse(status.isRejected());
+        assertEquals(OrderStatusCalculator.PICKUP_STEPS, status.getSteps());
+    }
+
+    @Test
+    void finishedOrders_areOnTheLastStep() {
+        OrderStatus delivered = calculator.calculate(paidOrder("delivery", StaffStatus.DELIVERED));
+        OrderStatus pickedUp = calculator.calculate(paidOrder("pickup", StaffStatus.PICKED_UP));
+
+        assertEquals(delivered.getSteps().size() - 1, delivered.getStepIndex());
+        assertEquals(pickedUp.getSteps().size() - 1, pickedUp.getStepIndex());
+    }
+
+    @Test
+    void rejectedOrder_isFlaggedAndStaysOnFirstStep() {
+        OrderStatus status = calculator.calculate(paidOrder("delivery", StaffStatus.REJECTED));
+
+        assertEquals("Rejected by the restaurant", status.getLabel());
+        assertEquals(0, status.getStepIndex());
+        assertTrue(status.isRejected());
+        assertFalse(status.isUnpaid());
     }
 
     // ----- Order type handling (matches the old frontend rules) -----
 
     @Test
     void typeIsCaseInsensitive() {
-        OrderStatus status = calculator.calculate(paidOrder("Pickup", 10 * MINUTE));
+        OrderStatus status = calculator.calculate(paidOrder("Pickup", StaffStatus.READY_FOR_PICKUP));
 
         assertEquals("Ready for Pickup", status.getLabel());
-        assertEquals(3, status.getSteps().size());
+        assertEquals(OrderStatusCalculator.PICKUP_STEPS, status.getSteps());
     }
 
     @Test
     void missingTypeIsTreatedAsDelivery() {
-        OrderStatus status = calculator.calculate(paidOrder(null, 20 * MINUTE));
+        OrderStatus status = calculator.calculate(paidOrder(null, StaffStatus.DELIVERED));
 
         assertEquals("Delivered", status.getLabel());
         assertEquals(List.of("Order Placed", "Preparing", "Out for Delivery", "Delivered"), status.getSteps());

@@ -71,20 +71,27 @@ Response `200 OK`:
     "label": "Preparing",
     "stepIndex": 1,
     "steps": ["Order Placed", "Preparing", "Out for Delivery", "Delivered"],
-    "unpaid": false
+    "unpaid": false,
+    "rejected": false
   }
 }
 ```
 
-The status is calculated on every request, from the time since payment:
+The status is worked out on every request from the order's `staffStatus` (set by staff through `PATCH .../status`). A paid order stays on "Order Placed" until staff move it.
 
-| Time since payment | Pickup | Delivery |
-| --- | --- | --- |
-| Not paid | Awaiting payment (step 0, `unpaid: true`) | Awaiting payment (step 0, `unpaid: true`) |
-| Under 2 minutes | Order Placed | Order Placed |
-| 2 to 6 minutes | Preparing | Preparing |
-| 6 to 15 minutes | Ready for Pickup | Out for Delivery |
-| 15 minutes or more | Ready for Pickup | Delivered |
+| `staffStatus` | Step | Delivery label | Pickup label |
+| --- | --- | --- | --- |
+| any, order not paid | 0 | Awaiting payment (`unpaid: true`) | Awaiting payment (`unpaid: true`) |
+| `null` | 0 | Order Placed | Order Placed |
+| `ACCEPTED` | 0 | Order Accepted | Order Accepted |
+| `PREPARING` | 1 | Preparing | Preparing |
+| `OUT_FOR_DELIVERY` | 2 | Out for Delivery | - |
+| `READY_FOR_PICKUP` | 2 | - | Ready for Pickup |
+| `DELIVERED` | 3 | Delivered | - |
+| `PICKED_UP` | 3 | - | Picked Up |
+| `REJECTED` | 0 | Rejected by the restaurant (`rejected: true`) | Rejected by the restaurant (`rejected: true`) |
+
+Steps: delivery `["Order Placed", "Preparing", "Out for Delivery", "Delivered"]`, pickup `["Order Placed", "Preparing", "Ready for Pickup", "Picked Up"]`.
 
 Errors: `404` with `{ "error": "Order QB-000000 was not found." }`.
 
@@ -144,7 +151,7 @@ Errors, as JSON `{ "error": "..." }`:
 | 404 | No order has that number |
 | 409 | The order is unpaid, the step is skipped or goes backwards, the status belongs to the other order type, the order is already rejected or finished, or an accepted order is rejected |
 
-Until S4-02, `GET /api/orders/{orderNumber}` still calculates the tracking status from time and ignores `staffStatus`.
+Each update changes what `GET /api/orders/{orderNumber}` returns as `status` (table above).
 
 ## Notes
 

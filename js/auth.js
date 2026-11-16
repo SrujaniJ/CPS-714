@@ -11,16 +11,28 @@ function saveUser(user) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
 }
 
+// "admin" is the restaurant staff account (S4-04). Sign-ups are always customers.
 const testAccounts = [
   { username: "testuser", password: "Test123!" },
-  { username: "admin", password: "Admin123!" }
+  { username: "admin", password: "Admin123!", role: "staff" }
 ];
+
+// True when the logged-in user is restaurant staff. Staff pages call this to
+// keep customers out; login uses it to send staff to the staff dashboard.
+function isStaffUser(username) {
+  return testAccounts.some((account) => account.username === username && account.role === "staff");
+}
+
+// Where a user lands after logging in, based on their role.
+function homePageFor(username) {
+  return isStaffUser(username) ? "staff-orders.html" : "home.html";
+}
 
 const loginForm = document.getElementById("loginForm");
 const loginError = document.getElementById("loginError");
 
 if (loginForm && localStorage.getItem("currentUser")) {
-  window.location.href = "home.html";
+  window.location.href = homePageFor(localStorage.getItem("currentUser"));
 }
 
 if (loginForm) {
@@ -39,7 +51,7 @@ if (loginForm) {
       loginError.classList.remove("visible");
       loginError.textContent = "";
       localStorage.setItem("currentUser", username);
-      window.location.href = "home.html";
+      window.location.href = homePageFor(username);
     } else {
       loginError.textContent = "Invalid username or password.";
       loginError.classList.add("visible");

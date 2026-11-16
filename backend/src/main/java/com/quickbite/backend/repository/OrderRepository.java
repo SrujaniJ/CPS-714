@@ -13,4 +13,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByUsernameOrderByCreatedAtDesc(String username);
 
     boolean existsByOrderNumber(String orderNumber);
+
+    // Staff order queue (S4-03): paid orders, oldest first.
+    List<Order> findByPaidTrueOrderByCreatedAtAsc();
 }

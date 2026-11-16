@@ -12,6 +12,7 @@ Users, the logged-in user, menu data and the cart are not on the server; they st
 | GET | `/api/orders?username={username}` | List that user's orders, newest first | `readSavedOrders()` on order history |
 | GET | `/api/orders/{orderNumber}` | One order plus its current tracking status | `getOrder()` on payment, confirmation, track order |
 | POST | `/api/orders/{orderNumber}/pay` | Mark an order as paid | `payOrder()` on payment |
+| GET | `/api/orders/queue` | Paid orders staff still have to act on, oldest first | staff dashboard (S4-04) |
 | PATCH | `/api/orders/{orderNumber}/status` | Staff move an order to its next status | staff dashboard (S4-04, S4-05) |
 
 `{orderNumber}` is the `QB-123456` value used in `?order=` links.
@@ -106,6 +107,14 @@ Errors, as JSON `{ "error": "..." }`:
 | 409 | The order is already paid |
 
 The full card number and CVV are never sent by the frontend, and the API rejects them if they are.
+
+## GET /api/orders/queue
+
+Used by the staff dashboard. Response `200 OK`: an array of orders in the shape above, oldest `createdAt` first, so staff prepare orders in the order they came in.
+
+- Included: paid orders with `staffStatus` `null`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY` or `READY_FOR_PICKUP`.
+- Left out: unpaid orders, and orders that are `REJECTED`, `DELIVERED` or `PICKED_UP`.
+- Nothing waiting: `[]`.
 
 ## PATCH /api/orders/{orderNumber}/status
 

@@ -83,6 +83,25 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
+    // Staff order queue (S4-03): every paid order staff still have to act on,
+    // oldest first so orders are prepared in the order they came in. Rejected,
+    // delivered and picked-up orders are left out. Unpaid orders are left out
+    // because the restaurant doesn't start them until they're paid.
+    public List<Order> getStaffQueue() {
+        return orderRepository.findByPaidTrueOrderByCreatedAtAsc().stream()
+                .filter(order -> !isFinished(order.getStaffStatus()))
+                .collect(Collectors.toList());
+    }
+
+    // A status with no next step (REJECTED, DELIVERED, PICKED_UP). Done in Java
+    // rather than in the query because a SQL "NOT IN" would also drop orders
+    // with no staff status yet (null), which are exactly the new ones.
+    static boolean isFinished(StaffStatus status) {
+        return status == StaffStatus.REJECTED
+                || status == StaffStatus.DELIVERED
+                || status == StaffStatus.PICKED_UP;
+    }
+
     // Staff status update (S4-01). The request is checked before the order is
     // looked up, the same as payOrder. Staff move an order one step at a time,
     // in the order shown in StaffStatus; anything else is rejected with 409 and

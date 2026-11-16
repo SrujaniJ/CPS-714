@@ -107,3 +107,14 @@ button:disabled {
 .pay-link[hidden] {
     display: none;
 }
+
+/* S4-05: order rejected by the restaurant */
+.status.rejected #order-status {
+    color: #c0392b;
+}
+
+.rejected-note {
+    margin: 8px 0 0;
+    color: #6b6b6b;
+}
+

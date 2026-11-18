@@ -22,26 +22,31 @@
         <div class="form-group">
           <label for="fullname">Full Name</label>
           <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required>
+          <small id="fullname-error" class="field-error" role="alert"></small>
         </div>
 
         <div class="form-group">
           <label for="email">Email</label>
           <input type="email" id="email" name="email" placeholder="Enter your email" required>
+          <small id="email-error" class="field-error" role="alert"></small>
         </div>
 
         <div class="form-group">
           <label for="username">Username</label>
           <input type="text" id="username" name="username" placeholder="Choose a username" required>
+          <small id="username-error" class="field-error" role="alert"></small>
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
           <input type="password" id="password" name="password" placeholder="Create a password" required>
+          <small id="password-error" class="field-error" role="alert"></small>
         </div>
 
         <div class="form-group">
           <label for="confirmPassword">Confirm Password</label>
           <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" required>
+          <small id="confirmPassword-error" class="field-error" role="alert"></small>
         </div>
         <p id="signupError" class="error-message"></p>
         <button type="submit" class="btn-primary">Sign Up</button>

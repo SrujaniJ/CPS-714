@@ -498,3 +498,19 @@ body.page-wide {
   color: #c0392b;
 }
 
+
+/* S4-12: Signup inline validation */
+.field-error {
+    display: block;
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.field-error:empty {
+    display: none;
+}
+
+.form-group input[aria-invalid="true"] {
+    border: 2px solid #dc2626;
+}

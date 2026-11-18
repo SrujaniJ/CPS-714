@@ -13,6 +13,35 @@ function saveCart() {
 }
 
 function addItemToCart(menuItem) {
+    const savedMenu = localStorage.getItem("quickbite-staff-menu-v1");
+
+    if (savedMenu !== null) {
+        try {
+            const activeMenu = JSON.parse(savedMenu);
+
+            if (Array.isArray(activeMenu)) {
+                const currentItem = activeMenu.find(
+                    item => item.id === menuItem.id
+                );
+
+                if (!currentItem || currentItem.available === false) {
+                    alert("This item is sold out or no longer available.");
+                    return;
+                }
+
+                menuItem = currentItem;
+            }
+        } catch (error) {
+            console.warn("Could not check menu availability:", error);
+            return;
+        }
+    }
+
+    if (menuItem.available === false) {
+        alert("This item is sold out.");
+        return;
+    }
+
     const existing = cart.find((cartItem) => cartItem.id === menuItem.id);
 
     if (existing) {

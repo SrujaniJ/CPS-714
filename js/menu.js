@@ -64,7 +64,8 @@ function renderMenu(items) {
         const addButton = document.createElement("button");
         addButton.type = "button";
         addButton.className = "btn-outline";
-        addButton.textContent = "Add to Cart";
+        addButton.textContent = item.available === false ? "Sold out" : "Add to Cart";
+        addButton.disabled = item.available === false;
         addButton.addEventListener("click", function () {
           addItemToCart(item);
           addButton.textContent = "Added!";
@@ -129,7 +130,21 @@ if (menuContainer) {
       document.getElementById("restaurantDescription").textContent = restaurant.description;
       document.title = restaurant.name + " - QuickBite";
 
-      const restaurantItems = menuItems.filter(
+      const savedMenu = localStorage.getItem("quickbite-staff-menu-v1");
+      let activeMenu = menuItems;
+
+      if (savedMenu !== null) {
+        try {
+          const parsed = JSON.parse(savedMenu);
+          if (Array.isArray(parsed)) {
+            activeMenu = parsed;
+          }
+        } catch (error) {
+          console.warn("Could not load staff menu:", error);
+        }
+      }
+
+      const restaurantItems = activeMenu.filter(
         (item) => item.restaurantId === restaurant.id
       );
 

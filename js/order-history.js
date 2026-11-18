@@ -35,12 +35,28 @@ function reorder(order) {
 
   (order.items || []).forEach(function (item) {
     const menuId = item.menuItemId != null ? item.menuItemId : item.id;
-    const menuItem = menuItems.find((m) => m.id === menuId) ||
-      menuItems.find((m) => m.name === item.name);
+    let activeMenu = menuItems;
 
-    if (!menuItem) {
-      skipped.push(item.name);
-      return;
+    try {
+      const saved = localStorage.getItem("quickbite-staff-menu-v1");
+
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+
+        if (Array.isArray(parsed)) {
+          activeMenu = parsed;
+        }
+      }
+    } catch (error) {
+      console.warn("Could not load staff menu:", error);
+    }
+
+    const menuItem = activeMenu.find((m) => m.id === menuId) ||
+      activeMenu.find((m) => m.name === item.name);
+
+    if (!menuItem || menuItem.available === false) {
+        skipped.push(item.name || menuItem?.name || "Unknown item");
+        return;
     }
 
     const quantity = Number(item.quantity || 1);
@@ -65,13 +81,13 @@ function reorderButton(order, card) {
     if (added === 0) {
       const note = card.querySelector(".history-note") || document.createElement("p");
       note.className = "history-note";
-      note.textContent = "None of these items are on the menu anymore.";
+      note.textContent = "All items are sold out or no longer available.";
       card.appendChild(note);
       return;
     }
 
     if (skipped.length > 0) {
-      alert("Added to cart. No longer on the menu: " + skipped.join(", ") + ".");
+      alert("Added available items to cart. Skipped: " + skipped.join(", ") + ".");
     }
     window.location.href = "cart.html";
   });

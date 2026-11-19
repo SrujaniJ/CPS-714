@@ -31,25 +31,37 @@
             <form id="payment-form" novalidate>
                 <div class="form-group">
                     <label for="card-name">Cardholder Name</label>
-                    <input type="text" id="card-name" placeholder="Full name" autocomplete="cc-name">
+                    <div class="input-icon-wrap">
+                        <i class="ti ti-user" aria-hidden="true"></i>
+                        <input type="text" id="card-name" placeholder="Full name" autocomplete="cc-name">
+                    </div>
                     <p class="field-error" id="card-name-error"></p>
                 </div>
 
                 <div class="form-group">
                     <label for="card-number">Card Number</label>
-                    <input type="text" id="card-number" placeholder="16 digits" inputmode="numeric" autocomplete="off" maxlength="19">
+                    <div class="input-icon-wrap">
+                        <i class="ti ti-credit-card" aria-hidden="true"></i>
+                        <input type="text" id="card-number" placeholder="16 digits" inputmode="numeric" autocomplete="off" maxlength="19">
+                    </div>
                     <p class="field-error" id="card-number-error"></p>
                 </div>
 
                 <div class="form-group">
                     <label for="expiry">Expiry Date (MM/YY)</label>
-                    <input type="text" id="expiry" placeholder="MM/YY" autocomplete="off" maxlength="5">
+                    <div class="input-icon-wrap">
+                        <i class="ti ti-calendar" aria-hidden="true"></i>
+                        <input type="text" id="expiry" placeholder="MM/YY" autocomplete="off" maxlength="5">
+                    </div>
                     <p class="field-error" id="expiry-error"></p>
                 </div>
 
                 <div class="form-group">
                     <label for="cvv">CVV</label>
-                    <input type="password" id="cvv" placeholder="3 digits" inputmode="numeric" autocomplete="off" maxlength="3">
+                    <div class="input-icon-wrap">
+                        <i class="ti ti-lock" aria-hidden="true"></i>
+                        <input type="password" id="cvv" placeholder="3 digits" inputmode="numeric" autocomplete="off" maxlength="3">
+                    </div>
                     <p class="field-error" id="cvv-error"></p>
                 </div>
 

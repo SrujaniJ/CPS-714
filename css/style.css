@@ -107,6 +107,26 @@ body {
   box-shadow: 0 0 0 3px rgba(232, 87, 42, 0.2);
 }
 
+/* Icon sitting inside a text input (login/signup/payment fields, search bar) */
+.input-icon-wrap {
+  position: relative;
+}
+
+.input-icon-wrap > i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8a8078;
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+.input-icon-wrap input,
+.input-icon-wrap .search-input {
+  padding-left: 38px;
+}
+
 /* ===== Submit button ===== */
 .btn-primary {
   width: 100%;

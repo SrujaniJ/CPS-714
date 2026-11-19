@@ -9,7 +9,7 @@
     width: 56px;
     height: 56px;
     margin: 0 auto 12px;
-    border-radius: 50%;
+    border-radius: 0;
     background-color: #e8572a;
     color: #ffffff;
     font-size: 1.8rem;
@@ -30,7 +30,7 @@
     margin-bottom: 20px;
     background-color: #fff4ec;
     border: 1px dashed #e8572a;
-    border-radius: 8px;
+    border-radius: 0;
     font-size: 0.95rem;
 }
 

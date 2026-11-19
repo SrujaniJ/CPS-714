@@ -28,14 +28,14 @@ header h1 {
 .tracking-card {
     background: white;
     padding: 30px;
-    border-radius: 12px;
+    border-radius: 0;
     box-shadow: 0 4px 16px rgba(0,0,0,0.08);
 }
 
 .status {
     background: #fff0e5;
     padding: 15px;
-    border-radius: 8px;
+    border-radius: 0;
     margin: 20px 0;
 }
 
@@ -54,7 +54,7 @@ header h1 {
 
 .step {
     padding: 15px;
-    border-radius: 8px;
+    border-radius: 0;
     background: #eeeeee;
     color: #777;
 }
@@ -68,7 +68,7 @@ button {
     background: #e8572a;
     color: white;
     border: none;
-    border-radius: 8px;
+    border-radius: 0;
     padding: 12px 20px;
     cursor: pointer;
     font-size: 16px;

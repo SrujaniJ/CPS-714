@@ -280,6 +280,10 @@ body.page-wide {
   text-decoration: none;
 }
 
+.back-link i {
+  margin-right: 4px;
+}
+
 .back-link:hover {
   text-decoration: underline;
 }

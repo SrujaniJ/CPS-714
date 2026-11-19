@@ -89,6 +89,17 @@ body {
   color: #8a8078;
 }
 
+/* Browser autofill (name, card, etc.) forces a white background by default;
+   this is the standard trick to override it and keep the dark theme. */
+.form-group input:-webkit-autofill,
+.form-group input:-webkit-autofill:hover,
+.form-group input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f5f0ec;
+  -webkit-box-shadow: 0 0 0px 1000px #150f0c inset;
+  box-shadow: 0 0 0px 1000px #150f0c inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .form-group input:focus,
 .form-group select:focus {
   outline: none;

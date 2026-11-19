@@ -61,8 +61,8 @@ function nextActions(order) {
     case null:
     case undefined:
       return [
-        { status: "ACCEPTED", label: "Accept" },
-        { status: "REJECTED", label: "Reject", reject: true }
+        { status: "ACCEPTED", label: "Accept", icon: "ti-check" },
+        { status: "REJECTED", label: "Reject", reject: true, icon: "ti-x" }
       ];
     case "ACCEPTED":
       return [{ status: "PREPARING", label: "Start preparing" }];
@@ -83,11 +83,15 @@ function nextActions(order) {
 // 10s refresh is skipped so it doesn't redraw the card under the staff member.
 let queueBusy = false;
 
-function actionButton(text, className) {
+function actionButton(text, className, icon) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = className;
-  button.textContent = text;
+  if (icon) {
+    button.innerHTML = '<i class="ti ' + icon + '" aria-hidden="true"></i>' + text;
+  } else {
+    button.textContent = text;
+  }
   return button;
 }
 
@@ -127,9 +131,9 @@ function askToReject(order, card, actions) {
   actions.replaceChildren();
   actions.appendChild(textElement("span", "staff-confirm-text", "Reject this order?"));
 
-  const confirm = actionButton("Yes, reject", "btn-primary staff-action staff-reject");
+  const confirm = actionButton("Yes, reject", "btn-primary staff-action staff-reject", "ti-check");
   confirm.addEventListener("click", () => applyStatus(order, "REJECTED", card));
-  const cancel = actionButton("Cancel", "btn-outline staff-action");
+  const cancel = actionButton("Cancel", "btn-outline staff-action", "ti-x");
   cancel.addEventListener("click", () => {
     queueBusy = false;
     fillActions(order, card, actions);
@@ -143,7 +147,8 @@ function fillActions(order, card, actions) {
   actions.replaceChildren();
   nextActions(order).forEach((action) => {
     const button = actionButton(action.label,
-      action.reject ? "btn-outline staff-action" : "btn-primary staff-action");
+      action.reject ? "btn-outline staff-action" : "btn-primary staff-action",
+      action.icon);
     button.dataset.status = action.status;
     button.addEventListener("click", () => {
       if (action.reject) {

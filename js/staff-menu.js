@@ -1,6 +1,7 @@
 // ===== QuickBite Staff Menu (S4-08) =====
 // Staff-only page to manage the shared menu (S4-07) one restaurant at a time.
-// S4-08: list the menu and add items. Changes are saved with saveMenuItems()
+// S4-08: list the menu and add items. S4-09: edit and delete items.
+// Changes are saved with saveMenuItems()
 // from js/menu-data.js, so the customer menu pages show them on next load.
 // Needs js/menu-data.js and js/auth.js loaded first.
 
@@ -96,7 +97,109 @@ function menuItemCard(item) {
   card.appendChild(menuText("p", "history-meta", item.category));
   if (item.description) card.appendChild(menuText("p", "history-items", item.description));
 
+  const actions = document.createElement("div");
+  actions.className = "history-actions staff-actions";
+  fillItemActions(item, actions);
+  card.appendChild(actions);
+
+  if (item.id === editingItemId) card.classList.add("editing");
   return card;
+}
+
+function menuButton(text, className) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = text;
+  return button;
+}
+
+function fillItemActions(item, actions) {
+  actions.replaceChildren();
+  const edit = menuButton("Edit", "btn-outline staff-action");
+  edit.addEventListener("click", () => startEditing(item));
+  const remove = menuButton("Delete", "btn-outline staff-action");
+  remove.addEventListener("click", () => askToDelete(item, actions));
+  actions.appendChild(edit);
+  actions.appendChild(remove);
+}
+
+// ----- Delete (S4-09) -----
+
+// Delete asks for a second click on the card itself, not a browser dialog.
+function askToDelete(item, actions) {
+  actions.replaceChildren();
+  actions.appendChild(menuText("span", "staff-confirm-text", "Delete " + item.name + "?"));
+  const confirm = menuButton("Yes, delete", "btn-primary staff-action staff-reject");
+  confirm.addEventListener("click", () => deleteMenuItem(item));
+  const cancel = menuButton("Cancel", "btn-outline staff-action");
+  cancel.addEventListener("click", () => fillItemActions(item, actions));
+  actions.appendChild(confirm);
+  actions.appendChild(cancel);
+}
+
+function deleteMenuItem(item) {
+  if (!saveMenuItems(menuItems.filter((m) => m.id !== item.id))) {
+    showFormMessage("Could not save the menu in this browser.", true);
+    return;
+  }
+  if (editingItemId === item.id) stopEditing();
+  renderStaffMenu();
+  showFormMessage(item.name + " deleted from the menu.");
+}
+
+// ----- Edit (S4-09) -----
+
+// Id of the item loaded in the form, or null when the form adds a new item.
+let editingItemId = null;
+
+function startEditing(item) {
+  editingItemId = item.id;
+  showFieldErrors({});
+  showFormMessage("");
+  document.getElementById("itemName").value = item.name;
+  document.getElementById("itemPrice").value = Number(item.price).toFixed(2);
+  document.getElementById("itemCategory").value = item.category;
+  document.getElementById("itemDescription").value = item.description || "";
+  document.getElementById("formTitle").textContent = "Edit " + item.name;
+  document.getElementById("saveItemBtn").textContent = "Save changes";
+  document.getElementById("cancelEditBtn").hidden = false;
+  renderStaffMenu();
+  document.getElementById("itemName").focus();
+}
+
+function stopEditing() {
+  editingItemId = null;
+  document.getElementById("formTitle").textContent = "Add a menu item";
+  document.getElementById("saveItemBtn").textContent = "Add item";
+  document.getElementById("cancelEditBtn").hidden = true;
+  resetMenuForm();
+}
+
+function saveEditedItem() {
+  const original = menuItems.find((m) => m.id === editingItemId);
+  if (!original) {
+    // Deleted in another tab while it was being edited.
+    stopEditing();
+    renderStaffMenu();
+    showFormMessage("That item is no longer on the menu.", true);
+    return;
+  }
+
+  const { values, errors } = readMenuForm(original.restaurantId, original.id);
+  showFieldErrors(errors);
+  if (Object.keys(errors).length > 0) return;
+
+  // Keeps id, restaurant, photo and availability.
+  const updated = { ...original, ...values };
+  if (!saveMenuItems(menuItems.map((m) => (m.id === original.id ? updated : m)))) {
+    showFormMessage("Could not save the menu in this browser.", true);
+    return;
+  }
+
+  stopEditing();
+  renderStaffMenu();
+  showFormMessage(updated.name + " updated.");
 }
 
 function renderStaffMenu() {
@@ -124,9 +227,17 @@ function resetMenuForm() {
   showFieldErrors({});
 }
 
-function addMenuItem(event) {
+function submitMenuForm(event) {
   event.preventDefault();
   showFormMessage("");
+  if (editingItemId !== null) {
+    saveEditedItem();
+  } else {
+    addMenuItem();
+  }
+}
+
+function addMenuItem() {
 
   const restaurantId = selectedRestaurantId();
   const { values, errors } = readMenuForm(restaurantId, null);
@@ -173,11 +284,16 @@ function setUpStaffMenu() {
   });
 
   restaurantSelect.addEventListener("change", function () {
-    resetMenuForm();
+    stopEditing();
     showFormMessage("");
     renderStaffMenu();
   });
-  document.getElementById("menuItemForm").addEventListener("submit", addMenuItem);
+  document.getElementById("menuItemForm").addEventListener("submit", submitMenuForm);
+  document.getElementById("cancelEditBtn").addEventListener("click", function () {
+    stopEditing();
+    renderStaffMenu();
+    showFormMessage("");
+  });
 
   renderStaffMenu();
 }

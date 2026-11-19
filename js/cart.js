@@ -76,7 +76,7 @@ function displayCart() {
                 <button
                     class="quantity-btn"
                     onclick="decreaseQuantity(${item.id})">
-                    −
+                    <i class="ti ti-minus" aria-hidden="true"></i>
                 </button>
 
                 <span class="quantity">
@@ -86,7 +86,7 @@ function displayCart() {
                 <button
                     class="quantity-btn"
                     onclick="increaseQuantity(${item.id})">
-                    +
+                    <i class="ti ti-plus" aria-hidden="true"></i>
                 </button>
 
             </div>
@@ -94,7 +94,7 @@ function displayCart() {
             <button
                 class="remove-btn"
                 onclick="removeItem(${item.id})">
-                Remove
+                <i class="ti ti-trash" aria-hidden="true"></i>Remove
             </button>
         `;
 

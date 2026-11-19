@@ -64,12 +64,12 @@ function renderMenu(items) {
         const addButton = document.createElement("button");
         addButton.type = "button";
         addButton.className = "btn-outline";
-        addButton.textContent = "Add to Cart";
+        addButton.innerHTML = '<i class="ti ti-shopping-cart-plus" aria-hidden="true"></i>Add to Cart';
         addButton.addEventListener("click", function () {
           addItemToCart(item);
-          addButton.textContent = "Added!";
+          addButton.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i>Added!';
           setTimeout(function () {
-            addButton.textContent = "Add to Cart";
+            addButton.innerHTML = '<i class="ti ti-shopping-cart-plus" aria-hidden="true"></i>Add to Cart';
           }, 1000);
         });
 

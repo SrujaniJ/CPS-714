@@ -7,8 +7,9 @@
 
 body {
   font-family: 'Segoe UI', Arial, sans-serif;
-  background-color: #fff4ec;
-  color: #2b2b2b;
+  background: linear-gradient(135deg, #1c1410 0%, #2e1a10 50%, #1a1512 100%);
+  background-attachment: fixed;
+  color: #f5f0ec;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -29,7 +30,7 @@ body {
 }
 
 .brand p {
-  color: #6b6b6b;
+  color: #d9cfc7;
   font-size: 0.95rem;
   margin-top: 4px;
 }
@@ -41,21 +42,22 @@ body {
 }
 
 .auth-card {
-  background-color: #ffffff;
+  background-color: #1f1713;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 32px 28px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 .auth-card h2 {
   font-size: 1.4rem;
   margin-bottom: 6px;
-  color: #2b2b2b;
+  color: #f5f0ec;
 }
 
 .auth-card .subtitle {
   font-size: 0.9rem;
-  color: #6b6b6b;
+  color: #b8afa7;
   margin-bottom: 24px;
 }
 
@@ -69,22 +71,27 @@ body {
   font-size: 0.88rem;
   font-weight: 600;
   margin-bottom: 6px;
-  color: #3a3a3a;
+  color: #d9cfc7;
 }
 
 .form-group input {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #d9d2cb;
+  border: 1px solid #4a3a30;
   border-radius: 8px;
   font-size: 0.95rem;
-  background-color: #fffaf6;
+  background-color: #150f0c;
+  color: #f5f0ec;
+}
+
+.form-group input::placeholder {
+  color: #8a8078;
 }
 
 .form-group input:focus {
   outline: none;
   border-color: #e8572a;
-  box-shadow: 0 0 0 3px rgba(232, 87, 42, 0.15);
+  box-shadow: 0 0 0 3px rgba(232, 87, 42, 0.2);
 }
 
 /* ===== Submit button ===== */
@@ -110,7 +117,7 @@ body {
   text-align: center;
   margin-top: 20px;
   font-size: 0.9rem;
-  color: #6b6b6b;
+  color: #b8afa7;
 }
 
 .auth-switch a {
@@ -125,7 +132,7 @@ body {
 
 /* ===== Error messages ===== */
 .error-message {
-  color: #c0392b;
+  color: #ef6a5c;
   font-size: 0.85rem;
   margin-top: -10px;
   margin-bottom: 14px;
@@ -139,10 +146,6 @@ body {
 /* ===== Browse pages (restaurant list and menu) ===== */
 body.page-wide {
   display: block;
-   background-color: #fff4ec;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23e8572a' stroke-width='1.5' opacity='0.08'%3E%3Ccircle cx='20' cy='20' r='10'/%3E%3Cpath d='M60 8 L72 30 L48 30 Z'/%3E%3Crect x='85' y='60' width='22' height='14' rx='4'/%3E%3Ccircle cx='25' cy='90' r='8'/%3E%3Cpath d='M95 15 Q100 5 105 15 Q100 25 95 15 Z'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 120px 120px;
-  background-attachment: fixed;
 }
 
 .page-container {
@@ -170,12 +173,12 @@ body.page-wide {
   align-items: center;
   gap: 12px;
   font-size: 0.95rem;
-  color: #6b6b6b;
+  color: #d9cfc7;
 }
 
 .btn-outline {
   padding: 8px 16px;
-  background-color: #ffffff;
+  background-color: transparent;
   color: #e8572a;
   border: 1px solid #e8572a;
   border-radius: 8px;
@@ -196,12 +199,12 @@ body.page-wide {
 .page-title h2 {
   font-size: 1.4rem;
   margin-bottom: 6px;
-  color: #2b2b2b;
+  color: #f5f0ec;
 }
 
 .page-title .subtitle {
   font-size: 0.9rem;
-  color: #6b6b6b;
+  color: #d9cfc7;
   margin-top: 8px;
 }
 
@@ -209,8 +212,8 @@ body.page-wide {
   display: inline-block;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #e8572a;
-  background-color: rgba(232, 87, 42, 0.12);
+  color: #f2996f;
+  background-color: rgba(232, 87, 42, 0.18);
   padding: 4px 10px;
   border-radius: 999px;
 }
@@ -224,27 +227,29 @@ body.page-wide {
 
 .restaurant-card {
   display: block;
-  background-color: #ffffff;
+  background-color: #1f1713;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   text-decoration: none;
   color: inherit;
 }
 
 .restaurant-card:hover {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  border-color: rgba(232, 87, 42, 0.4);
 }
 
 .restaurant-card h3 {
   font-size: 1.15rem;
   margin: 12px 0 6px;
-  color: #2b2b2b;
+  color: #f5f0ec;
 }
 
 .restaurant-card p {
   font-size: 0.9rem;
-  color: #6b6b6b;
+  color: #b8afa7;
 }
 
 /* ===== Menu page ===== */
@@ -267,7 +272,7 @@ body.page-wide {
 
 .menu-category h3 {
   font-size: 1.1rem;
-  color: #2b2b2b;
+  color: #f5f0ec;
   padding-bottom: 6px;
   margin-bottom: 14px;
   border-bottom: 2px solid #e8572a;
@@ -281,24 +286,33 @@ body.page-wide {
 
 .menu-item {
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
-  background-color: #ffffff;
+  gap: 12px;
+  background-color: #1f1713;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 18px 20px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 .menu-item-name {
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 4px;
-  color: #2b2b2b;
+  color: #f5f0ec;
 }
 
 .menu-item-desc {
   font-size: 0.88rem;
-  color: #6b6b6b;
+  color: #b8afa7;
+}
+
+.menu-item-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .menu-item-price {
@@ -309,7 +323,7 @@ body.page-wide {
 
 .empty-message {
   font-size: 0.95rem;
-  color: #6b6b6b;
+  color: #d9cfc7;
 }
 
 /* ===== Search and category filter ===== */
@@ -321,16 +335,21 @@ body.page-wide {
   width: 100%;
   padding: 11px 12px;
   margin-bottom: 14px;
-  border: 1px solid #d9d2cb;
+  border: 1px solid #4a3a30;
   border-radius: 8px;
   font-size: 0.95rem;
-  background-color: #fffaf6;
+  background-color: #150f0c;
+  color: #f5f0ec;
+}
+
+.search-input::placeholder {
+  color: #8a8078;
 }
 
 .search-input:focus {
   outline: none;
   border-color: #e8572a;
-  box-shadow: 0 0 0 3px rgba(232, 87, 42, 0.15);
+  box-shadow: 0 0 0 3px rgba(232, 87, 42, 0.2);
 }
 
 .category-filters {
@@ -341,7 +360,7 @@ body.page-wide {
 
 .filter-btn {
   padding: 8px 16px;
-  background-color: #ffffff;
+  background-color: transparent;
   color: #e8572a;
   border: 1px solid #e8572a;
   border-radius: 999px;
@@ -351,7 +370,7 @@ body.page-wide {
 }
 
 .filter-btn:hover {
-  background-color: rgba(232, 87, 42, 0.12);
+  background-color: rgba(232, 87, 42, 0.15);
 }
 
 .filter-btn.active {
@@ -364,7 +383,7 @@ body.page-wide {
 .profile-value {
   font-size: 1.05rem;
   font-weight: 600;
-  color: #2b2b2b;
+  color: #f5f0ec;
   padding: 10px 0;
 }
 /* ===== Order history (profile page) ===== */
@@ -375,7 +394,7 @@ body.page-wide {
 
 .history-section h3 {
   font-size: 1.1rem;
-  color: #2b2b2b;
+  color: #f5f0ec;
   padding-bottom: 6px;
   margin-bottom: 14px;
   border-bottom: 2px solid #e8572a;
@@ -388,10 +407,11 @@ body.page-wide {
 }
 
 .history-card {
-  background-color: #ffffff;
+  background-color: #1f1713;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 18px 20px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 .history-top {
@@ -403,7 +423,7 @@ body.page-wide {
 
 .history-number {
   font-weight: 600;
-  color: #2b2b2b;
+  color: #f5f0ec;
 }
 
 .history-total {
@@ -415,7 +435,7 @@ body.page-wide {
 .history-meta,
 .history-items {
   font-size: 0.88rem;
-  color: #6b6b6b;
+  color: #b8afa7;
   margin-bottom: 6px;
 }
 
@@ -435,7 +455,7 @@ body.page-wide {
 
 .history-note {
   font-size: 0.85rem;
-  color: #c0392b;
+  color: #ef6a5c;
   margin-top: 8px;
 }
 
@@ -450,8 +470,8 @@ body.page-wide {
   font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
-  background-color: #f0efec;
-  color: #2b2b2b;
+  background-color: #332920;
+  color: #e8ded5;
 }
 
 .status-badge.status-new {
@@ -461,14 +481,14 @@ body.page-wide {
 
 .status-badge.status-accepted,
 .status-badge.status-preparing {
-  background-color: #f9eeda;
-  color: #8a5a00;
+  background-color: #3a2c12;
+  color: #e0a94a;
 }
 
 .status-badge.status-out_for_delivery,
 .status-badge.status-ready_for_pickup {
-  background-color: #e5f4e4;
-  color: #2e6b2e;
+  background-color: #16321a;
+  color: #7ed88a;
 }
 
 .staff-actions {
@@ -495,6 +515,5 @@ body.page-wide {
 .staff-confirm-text {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #c0392b;
+  color: #ef6a5c;
 }
-

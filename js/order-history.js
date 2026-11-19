@@ -29,7 +29,7 @@ function historyLink(text, href) {
 
 // ----- Reorder (S3-09) -----
 // Adds a past order's items to the current cart, using today's menu and prices.
-// Items no longer on the menu are skipped. Returns the names that were skipped.
+// Items no longer on the menu or sold out (S4-10) are skipped. Returns the names that were skipped.
 function reorder(order) {
   const skipped = [];
 
@@ -38,14 +38,17 @@ function reorder(order) {
     const menuItem = menuItems.find((m) => m.id === menuId) ||
       menuItems.find((m) => m.name === item.name);
 
-    if (!menuItem) {
+    if (!isAvailable(menuItem)) {
       skipped.push(item.name);
       return;
     }
 
     const quantity = Number(item.quantity || 1);
     for (let i = 0; i < quantity; i++) {
-      addItemToCart(menuItem);
+      if (!addItemToCart(menuItem)) {
+        skipped.push(item.name);
+        break;
+      }
     }
   });
 
@@ -65,13 +68,13 @@ function reorderButton(order, card) {
     if (added === 0) {
       const note = card.querySelector(".history-note") || document.createElement("p");
       note.className = "history-note";
-      note.textContent = "None of these items are on the menu anymore.";
+      note.textContent = "None of these items can be ordered right now: they're sold out or no longer on the menu.";
       card.appendChild(note);
       return;
     }
 
     if (skipped.length > 0) {
-      alert("Added to cart. No longer on the menu: " + skipped.join(", ") + ".");
+      alert("Added to cart. Sold out or no longer on the menu: " + skipped.join(", ") + ".");
     }
     window.location.href = "cart.html";
   });

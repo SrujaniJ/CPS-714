@@ -74,7 +74,8 @@ body {
   color: #d9cfc7;
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
   width: 100%;
   padding: 11px 12px;
   border: 1px solid #4a3a30;
@@ -88,7 +89,8 @@ body {
   color: #8a8078;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
   outline: none;
   border-color: #e8572a;
   box-shadow: 0 0 0 3px rgba(232, 87, 42, 0.2);

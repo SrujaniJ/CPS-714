@@ -1,42 +1,37 @@
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background-color: #fff4ec;
-    margin: 0;
-    padding: 30px;
-    color: #2b2b2b;
-}
-
 .container {
     max-width: 800px;
     margin: auto;
 }
 
-header {
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-header h1 {
-    color: #e8572a;
-}
-
 .tracking-card {
-    background: white;
+    background: #1f1713;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     padding: 30px;
     border-radius: 0;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.tracking-card h2 {
+    color: #f5f0ec;
+}
+
+.tracking-card > p {
+    color: #b8afa7;
+}
+
+#orderNumberDisplay {
+    color: #f5f0ec;
 }
 
 .status {
-    background: #fff0e5;
+    background: #150f0c;
     padding: 15px;
     border-radius: 0;
     margin: 20px 0;
+}
+
+.status h3 {
+    color: #f5f0ec;
 }
 
 #order-status {
@@ -55,45 +50,15 @@ header h1 {
 .step {
     padding: 15px;
     border-radius: 0;
-    background: #eeeeee;
-    color: #777;
+    background: #150f0c;
+    color: #b8afa7;
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .step.active {
     background: #e8572a;
     color: white;
-}
-
-button {
-    background: #e8572a;
-    color: white;
-    border: none;
-    border-radius: 0;
-    padding: 12px 20px;
-    cursor: pointer;
-    font-size: 16px;
-}
-
-button:hover {
-    background: #cf4a21;
-}
-
-button:disabled {
-    background: #aaaaaa;
-    cursor: not-allowed;
-}
-
-.back-link {
-    display: inline-block;
-    margin-top: 20px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: #e8572a;
-    text-decoration: none;
-}
-
-.back-link:hover {
-    text-decoration: underline;
+    border-color: #e8572a;
 }
 
 /* ===== Unpaid order (Pay now link) ===== */
@@ -110,11 +75,10 @@ button:disabled {
 
 /* S4-05: order rejected by the restaurant */
 .status.rejected #order-status {
-    color: #c0392b;
+    color: #ef6a5c;
 }
 
 .rejected-note {
     margin: 8px 0 0;
-    color: #6b6b6b;
+    color: #b8afa7;
 }
-

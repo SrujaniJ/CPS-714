@@ -1,6 +1,7 @@
 // ===== QuickBite Staff Menu (S4-08) =====
 // Staff-only page to manage the shared menu (S4-07) one restaurant at a time.
 // S4-08: list the menu and add items. S4-09: edit and delete items.
+// S4-10: mark items sold out or available again.
 // Changes are saved with saveMenuItems()
 // from js/menu-data.js, so the customer menu pages show them on next load.
 // Needs js/menu-data.js and js/auth.js loaded first.
@@ -94,6 +95,11 @@ function menuItemCard(item) {
   top.appendChild(menuText("span", "history-total", staffMenuPrice(item.price)));
   card.appendChild(top);
 
+  if (!isAvailable(item)) {
+    card.classList.add("sold-out");
+    card.appendChild(menuText("span", "status-badge status-sold-out", "Sold out"));
+  }
+
   card.appendChild(menuText("p", "history-meta", item.category));
   if (item.description) card.appendChild(menuText("p", "history-items", item.description));
 
@@ -120,8 +126,23 @@ function fillItemActions(item, actions) {
   edit.addEventListener("click", () => startEditing(item));
   const remove = menuButton("Delete", "btn-outline staff-action");
   remove.addEventListener("click", () => askToDelete(item, actions));
+  const toggle = menuButton(isAvailable(item) ? "Mark sold out" : "Mark available", "btn-outline staff-action");
+  toggle.addEventListener("click", () => toggleAvailability(item));
+  actions.appendChild(toggle);
   actions.appendChild(edit);
   actions.appendChild(remove);
+}
+
+// ----- Availability (S4-10) -----
+
+function toggleAvailability(item) {
+  const available = !isAvailable(item);
+  if (!saveMenuItems(menuItems.map((m) => (m.id === item.id ? { ...m, available: available } : m)))) {
+    showFormMessage("Could not save the menu in this browser.", true);
+    return;
+  }
+  renderStaffMenu();
+  showFormMessage(item.name + (available ? " is available again." : " is now sold out."));
 }
 
 // ----- Delete (S4-09) -----

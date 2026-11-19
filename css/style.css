@@ -658,3 +658,21 @@ body.page-wide {
   border-color: #e8572a;
 }
 
+/* S4-10: sold out */
+.menu-item.sold-out,
+.staff-menu-item.sold-out,
+.cart-item.unavailable {
+  opacity: 0.6;
+}
+
+.menu-item.sold-out button:disabled {
+  cursor: not-allowed;
+}
+
+.status-badge.status-sold-out {
+  display: inline-block;
+  margin-bottom: 6px;
+  background-color: #fbebeb;
+  color: #a02c2c;
+}
+

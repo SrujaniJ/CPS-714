@@ -73,9 +73,13 @@ function renderMenu(items) {
           }, 1000);
         });
 
+        const bottomRow = document.createElement("div");
+        bottomRow.className = "menu-item-bottom";
+        bottomRow.appendChild(price);
+        bottomRow.appendChild(addButton);
+
         card.appendChild(info);
-        card.appendChild(price);
-        card.appendChild(addButton);
+        card.appendChild(bottomRow);
         list.appendChild(card);
       });
 

@@ -4,45 +4,60 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payment - QuickBite</title>
+    <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/payment.css">
 </head>
 <body>
 
-    <main class="payment-container">
-        <h1>QuickBite</h1>
-        <h2>Payment Details</h2>
-
-        <div id="payment-order" class="payment-order" hidden>
-            <span>Order <strong id="payment-order-number"></strong></span>
-            <span class="payment-total" id="payment-total"></span>
+    <div class="auth-wrapper" style="max-width: 420px;">
+        <div class="brand">
+            <h1>QuickBite</h1>
+            <p>Online Food Ordering System</p>
         </div>
 
-        <p id="payment-missing" class="field-error" hidden>
-            We couldn't find this order. <a href="cart.html">Back to cart</a>
-        </p>
+        <div class="auth-card">
+            <h2 style="text-align: center;">Payment Details</h2>
 
-        <form id="payment-form" novalidate>
-            <label for="card-name">Cardholder Name</label>
-            <input type="text" id="card-name" placeholder="Full name" autocomplete="cc-name">
-            <p class="field-error" id="card-name-error"></p>
+            <div id="payment-order" class="payment-order" hidden>
+                <span>Order <strong id="payment-order-number"></strong></span>
+                <span class="payment-total" id="payment-total"></span>
+            </div>
 
-            <label for="card-number">Card Number</label>
-            <input type="text" id="card-number" placeholder="16 digits" inputmode="numeric" autocomplete="off" maxlength="19">
-            <p class="field-error" id="card-number-error"></p>
+            <p id="payment-missing" class="field-error" hidden>
+                We couldn't find this order. <a href="cart.html">Back to cart</a>
+            </p>
 
-            <label for="expiry">Expiry Date (MM/YY)</label>
-            <input type="text" id="expiry" placeholder="MM/YY" autocomplete="off" maxlength="5">
-            <p class="field-error" id="expiry-error"></p>
+            <form id="payment-form" novalidate>
+                <div class="form-group">
+                    <label for="card-name">Cardholder Name</label>
+                    <input type="text" id="card-name" placeholder="Full name" autocomplete="cc-name">
+                    <p class="field-error" id="card-name-error"></p>
+                </div>
 
-            <label for="cvv">CVV</label>
-            <input type="password" id="cvv" placeholder="3 digits" inputmode="numeric" autocomplete="off" maxlength="3">
-            <p class="field-error" id="cvv-error"></p>
+                <div class="form-group">
+                    <label for="card-number">Card Number</label>
+                    <input type="text" id="card-number" placeholder="16 digits" inputmode="numeric" autocomplete="off" maxlength="19">
+                    <p class="field-error" id="card-number-error"></p>
+                </div>
 
-            <p id="success-message" role="status"></p>
+                <div class="form-group">
+                    <label for="expiry">Expiry Date (MM/YY)</label>
+                    <input type="text" id="expiry" placeholder="MM/YY" autocomplete="off" maxlength="5">
+                    <p class="field-error" id="expiry-error"></p>
+                </div>
 
-            <button type="submit">Pay Now</button>
-        </form>
-    </main>
+                <div class="form-group">
+                    <label for="cvv">CVV</label>
+                    <input type="password" id="cvv" placeholder="3 digits" inputmode="numeric" autocomplete="off" maxlength="3">
+                    <p class="field-error" id="cvv-error"></p>
+                </div>
+
+                <p id="success-message" role="status"></p>
+
+                <button type="submit" class="btn-primary">Pay Now</button>
+            </form>
+        </div>
+    </div>
 
     <script src="js/order-data.js"></script>
     <script src="js/payment.js"></script>

@@ -9,7 +9,7 @@
     width: 56px;
     height: 56px;
     margin: 0 auto 12px;
-    border-radius: 50%;
+    border-radius: 0;
     background-color: #e8572a;
     color: #ffffff;
     font-size: 1.8rem;
@@ -18,7 +18,7 @@
 }
 
 .confirm-subtitle {
-    color: #6b6b6b;
+    color: #b8afa7;
     font-size: 0.95rem;
 }
 
@@ -28,9 +28,9 @@
     align-items: center;
     padding: 14px 16px;
     margin-bottom: 20px;
-    background-color: #fff4ec;
+    background-color: #150f0c;
     border: 1px dashed #e8572a;
-    border-radius: 8px;
+    border-radius: 0;
     font-size: 0.95rem;
 }
 
@@ -53,22 +53,24 @@
 }
 
 .detail-row span:first-child {
-    color: #6b6b6b;
+    color: #b8afa7;
 }
 
 .detail-row span:last-child {
     text-align: right;
     font-weight: 600;
+    color: #f5f0ec;
 }
 
 .summary-heading {
     font-size: 1.05rem;
     padding-bottom: 8px;
-    border-bottom: 1px solid #e5ded8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f5f0ec;
 }
 
 .summary-heading span {
-    color: #6b6b6b;
+    color: #b8afa7;
     font-size: 0.85rem;
     font-weight: 400;
 }
@@ -77,8 +79,9 @@
     display: flex;
     justify-content: space-between;
     padding: 10px 0;
-    border-bottom: 1px solid #f0e9e3;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     font-size: 0.95rem;
+    color: #f5f0ec;
 }
 
 .link-button {
@@ -96,7 +99,7 @@
 
 /* ===== Payment status (S3-04) ===== */
 .detail-row span.unpaid {
-    color: #c0392b;
+    color: #ef6a5c;
 }
 
 .link-button[hidden],

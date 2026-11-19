@@ -44,6 +44,15 @@ function renderMenu(items) {
         const card = document.createElement("div");
         card.className = "menu-item";
 
+        const image = document.createElement("img");
+        image.className = "menu-item-image";
+        image.src = item.image;
+        image.alt = item.name;
+        card.appendChild(image);
+
+        const body = document.createElement("div");
+        body.className = "menu-item-body";
+
         const info = document.createElement("div");
 
         const name = document.createElement("p");
@@ -78,8 +87,9 @@ function renderMenu(items) {
         bottomRow.appendChild(price);
         bottomRow.appendChild(addButton);
 
-        card.appendChild(info);
-        card.appendChild(bottomRow);
+        body.appendChild(info);
+        body.appendChild(bottomRow);
+        card.appendChild(body);
         list.appendChild(card);
       });
 
@@ -97,6 +107,15 @@ if (restaurantList) {
     card.className = "restaurant-card";
     card.href = "menu.html?restaurant=" + restaurant.id;
 
+    const image = document.createElement("img");
+    image.className = "restaurant-card-image";
+    image.src = restaurant.image;
+    image.alt = restaurant.name;
+    card.appendChild(image);
+
+    const body = document.createElement("div");
+    body.className = "restaurant-card-body";
+
     const tag = document.createElement("span");
     tag.className = "cuisine-tag";
     tag.textContent = restaurant.cuisine;
@@ -107,9 +126,10 @@ if (restaurantList) {
     const description = document.createElement("p");
     description.textContent = restaurant.description;
 
-    card.appendChild(tag);
-    card.appendChild(name);
-    card.appendChild(description);
+    body.appendChild(tag);
+    body.appendChild(name);
+    body.appendChild(description);
+    card.appendChild(body);
     restaurantList.appendChild(card);
   });
 }

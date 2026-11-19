@@ -17,7 +17,7 @@ Users, the logged-in user, the cart and the menu live in the browser's localStor
 { fullname: "Jane Doe", email: "jane@example.com", username: "jane", password: "Demo123!" }
 ```
 
-`username` is unique and is the user's id. The two hardcoded test accounts in `js/auth.js` have only `username`, `password` and, for staff, `role`: `testuser` is a customer, `admin` has `role: "staff"` and logs in to the staff dashboard (`staff-orders.html`). Sign-ups are always customers. Staff pages check the role with `isStaffUser(username)` from `js/auth.js`.
+`username` is unique (ignoring case) and is the user's id. Sign-up rules (S4-12, `validateSignup()` in `js/auth.js`): name 2+ characters, a valid email, username 3 to 20 letters, numbers, `.`, `_` or `-`, password 8+ characters with a number. The two hardcoded test accounts in `js/auth.js` have only `username`, `password` and, for staff, `role`: `testuser` is a customer, `admin` has `role: "staff"` and logs in to the staff dashboard (`staff-orders.html`). Sign-ups are always customers. Staff pages check the role with `isStaffUser(username)` from `js/auth.js`.
 
 ## Menu item
 

@@ -101,3 +101,14 @@
     color: #b8afa7;
     padding: 30px 0;
 }
+
+/* S4-10: item sold out or removed from the menu */
+.cart-item.unavailable {
+    opacity: 0.6;
+}
+
+.item-unavailable {
+    font-size: 0.85rem;
+    color: #ef6a5c;
+    margin-top: 4px;
+}

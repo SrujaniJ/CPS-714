@@ -12,7 +12,31 @@ function saveCart() {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
 }
 
+// Escapes text before it goes into innerHTML. Item names come from the staff
+// menu page (S4-08), so they can't be trusted as HTML.
+function escapeHtml(text) {
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+// True when js/menu-data.js is on the page, so the cart can be checked against the menu.
+function menuLoaded() {
+    return typeof currentMenuItem === "function";
+}
+
+// Adds one of an item. Returns false, and adds nothing, if staff have marked it
+// sold out or deleted it since the page loaded (S4-10).
 function addItemToCart(menuItem) {
+    if (menuLoaded()) {
+        const current = currentMenuItem(menuItem.id);
+        if (!isAvailable(current)) return false;
+        menuItem = current;
+    }
+
     const existing = cart.find((cartItem) => cartItem.id === menuItem.id);
 
     if (existing) {
@@ -27,9 +51,31 @@ function addItemToCart(menuItem) {
     }
 
     saveCart();
+    return true;
 }
 
 let cart = getCart();
+
+// Brings cart names and prices in line with the current menu and returns the
+// items that can't be ordered: sold out, or no longer on the menu (S4-10).
+function syncCartWithMenu() {
+    if (!menuLoaded()) return [];
+    const unavailable = [];
+    cart.forEach(function (cartItem) {
+        const current = currentMenuItem(cartItem.id);
+        if (current) {
+            cartItem.name = current.name;
+            cartItem.price = current.price;
+        }
+        if (!isAvailable(current)) unavailable.push(cartItem);
+    });
+    saveCart();
+    return unavailable;
+}
+
+function unavailableReason(cartItem) {
+    return currentMenuItem(cartItem.id) ? "Sold out" : "No longer on the menu";
+}
 
 
 // ===== Display Cart =====
@@ -52,18 +98,23 @@ function displayCart() {
         return;
     }
 
+    const unavailable = syncCartWithMenu();
+
     cart.forEach(item => {
 
         const itemElement = document.createElement("div");
 
         itemElement.className = "cart-item";
+        const notOrderable = unavailable.includes(item);
+        if (notOrderable) itemElement.classList.add("unavailable");
 
         itemElement.innerHTML = `
             <div class="item-info">
 
                 <div class="item-name">
-                    ${item.name}
+                    ${escapeHtml(item.name)}
                 </div>
+                ${notOrderable ? `<div class="item-unavailable">${unavailableReason(item)}: remove it to check out</div>` : ""}
 
                 <div class="item-price">
                     $${item.price.toFixed(2)}
@@ -110,6 +161,12 @@ function displayCart() {
 function increaseQuantity(id) {
 
     const item = cart.find(item => item.id === id);
+
+    // No more of a sold-out or deleted item (S4-10).
+    if (item && menuLoaded() && !isAvailable(currentMenuItem(id))) {
+        displayCart();
+        return;
+    }
 
     if (item) {
         item.quantity++;

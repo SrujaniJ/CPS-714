@@ -84,6 +84,7 @@ if (profileName) {
 
       editProfileForm.hidden = true;
       profileDisplay.hidden = false;
+      showToast("Profile updated.", "success");
     });
   }
 }

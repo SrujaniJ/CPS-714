@@ -22,6 +22,13 @@ function staffStatusLabel(order) {
   return STAFF_STATUS_LABELS[order.staffStatus] || "New";
 }
 
+// Readable label for any status, including ones not shown as a badge
+// (DELIVERED, PICKED_UP, REJECTED), for the toast shown after an action.
+function friendlyStatusLabel(status) {
+  if (STAFF_STATUS_LABELS[status]) return STAFF_STATUS_LABELS[status];
+  return status.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 function staffPrice(amount) {
   return "$" + Number(amount).toFixed(2);
 }
@@ -110,6 +117,7 @@ async function applyStatus(order, status, card) {
   try {
     await updateStaffStatus(order.orderNumber, status);
     queueBusy = false;
+    showToast("Order #" + order.orderNumber + " updated to " + friendlyStatusLabel(status) + ".", status === "REJECTED" ? "error" : "success");
     await loadQueue();
   } catch (error) {
     queueBusy = false;

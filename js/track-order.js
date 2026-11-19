@@ -9,6 +9,8 @@
 const REFRESH_MS = 10000;
 
 function showMissing(message) {
+  const loading = document.getElementById("trackLoading");
+  if (loading) loading.hidden = true;
   document.querySelector(".status").hidden = true;
   document.querySelector(".progress").hidden = true;
   document.getElementById("orderNumberDisplay").hidden = true;
@@ -18,6 +20,9 @@ function showMissing(message) {
 }
 
 function showOrder(order, status) {
+  const loading = document.getElementById("trackLoading");
+  if (loading) loading.hidden = true;
+
   const number = order.orderNumber;
   document.getElementById("orderNumberDisplay").textContent = "Order #" + number;
   document.getElementById("order-status").textContent = status.label;
@@ -67,6 +72,9 @@ if (document.getElementById("order-status")) {
     window.location.href = "login.html";
   } else {
     (async function () {
+      const loading = document.getElementById("trackLoading");
+      if (loading) loading.hidden = false;
+
       let number;
       let result;
 

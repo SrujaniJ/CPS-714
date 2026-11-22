@@ -9,7 +9,7 @@ Users, the logged-in user, the cart and the menu live in the browser's localStor
 | `quickbiteUsers` | array of user objects | `js/auth.js` (sign up) | `js/auth.js` (login) |
 | `currentUser` | string (username) | `js/auth.js` (login) | every page that needs a logged-in user |
 | `quickbiteCart` | array of cart items | `js/cart.js` | cart, checkout |
-| `quickbiteMenu` | `{ version, items }`, items are menu items | `js/menu-data.js` (seed), staff menu page | every page that loads `js/menu-data.js` |
+| `quickbiteMenu` | `{ version, items }`, items are menu items | `js/menu-data.js` (seed), `js/staff-menu.js` | every page that loads `js/menu-data.js` |
 
 ## User
 

@@ -76,14 +76,30 @@ function renderMenu(items) {
         const addButton = document.createElement("button");
         addButton.type = "button";
         addButton.className = "btn-outline";
-        addButton.innerHTML = '<i class="ti ti-shopping-cart-plus" aria-hidden="true"></i>Add to Cart';
-        addButton.addEventListener("click", function () {
-          addItemToCart(item);
-          addButton.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i>Added!';
-          setTimeout(function () {
-            addButton.innerHTML = '<i class="ti ti-shopping-cart-plus" aria-hidden="true"></i>Add to Cart';
-          }, 1000);
-        });
+
+        // Sold out (S4-10): badge and a disabled button instead of Add to Cart.
+        function showSoldOut() {
+          card.classList.add("sold-out");
+          addButton.disabled = true;
+          addButton.innerHTML = '<i class="ti ti-ban" aria-hidden="true"></i>Sold out';
+        }
+
+        if (!isAvailable(item)) {
+          showSoldOut();
+        } else {
+          addButton.innerHTML = '<i class="ti ti-shopping-cart-plus" aria-hidden="true"></i>Add to Cart';
+          addButton.addEventListener("click", function () {
+            // Staff may have marked it sold out since this page loaded.
+            if (!addItemToCart(item)) {
+              showSoldOut();
+              return;
+            }
+            addButton.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i>Added!';
+            setTimeout(function () {
+              addButton.innerHTML = '<i class="ti ti-shopping-cart-plus" aria-hidden="true"></i>Add to Cart';
+            }, 1000);
+          });
+        }
 
         const bottomRow = document.createElement("div");
         bottomRow.className = "menu-item-bottom";

@@ -4,7 +4,8 @@ if (checkoutForm) {
   if (!localStorage.getItem("currentUser")) {
     window.location.href = "login.html";
   } else {
-    const cart = getCart();
+    // Latest names and prices; items staff marked sold out or deleted (S4-10).
+    const unavailable = syncCartWithMenu();
     const orderSummary = document.getElementById("orderSummary");
     let orderTotal = 0;
 
@@ -18,7 +19,7 @@ if (checkoutForm) {
         orderTotal += lineTotal;
         summaryHtml +=
           "<div class='cart-item'><div class='item-info'><div class='item-name'>" +
-          item.name + " x" + item.quantity +
+          escapeHtml(item.name) + " x" + item.quantity +
           "</div></div><span class='item-price'>$" + lineTotal.toFixed(2) + "</span></div>";
       });
 
@@ -51,6 +52,15 @@ if (checkoutForm) {
 
       if (cart.length === 0) {
         checkoutError.textContent = "Your cart is empty.";
+        checkoutError.classList.add("visible");
+        return;
+      }
+
+      // Re-checked on submit: staff may have changed the menu since the page loaded.
+      const stillUnavailable = syncCartWithMenu();
+      if (stillUnavailable.length > 0) {
+        checkoutError.textContent = "Remove these items from your cart first, they're sold out or no longer on the menu: " +
+          stillUnavailable.map((item) => item.name).join(", ") + ".";
         checkoutError.classList.add("visible");
         return;
       }

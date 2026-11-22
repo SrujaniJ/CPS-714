@@ -4,7 +4,9 @@ const restaurants = [
   { id: 3, name: "Olive & Thyme", cuisine: "Mediterranean", description: "Grilled meats, mezze and fresh Greek favourites.", image: "images/restaurant-3.jpg" }
 ];
 
-const menuItems = [
+// Built-in menu. Seeds the shared menu below on first load; edit it here only
+// for changes every browser should get (bump MENU_DATA_VERSION when you do).
+const defaultMenuItems = [
   // ===== Bella Tavola (Italian) =====
   { id: 1, restaurantId: 1, name: "Bruschetta", description: "Grilled ciabatta with tomato, garlic, basil and olive oil.", price: 7.99, category: "Starters", image: "images/item-1.jpg" },
   { id: 2, restaurantId: 1, name: "Caprese Salad", description: "Fresh mozzarella, tomato and basil with balsamic glaze.", price: 8.99, category: "Starters", image: "images/item-2.jpg" },
@@ -38,3 +40,46 @@ const menuItems = [
   { id: 26, restaurantId: 3, name: "Mint Lemonade", description: "Fresh lemonade with crushed mint.", price: 3.99, category: "Drinks", image: "images/item-26.jpg" },
   { id: 27, restaurantId: 3, name: "Iced Mint Tea", description: "Chilled black tea with fresh mint.", price: 3.49, category: "Drinks", image: "images/item-27.jpg" }
 ];
+
+// ===== Shared menu (S4-07) =====
+// The menu every page reads, kept in localStorage under "quickbiteMenu" as
+// { version, items } so staff edits (S4-08 to S4-10) show on the customer pages.
+// First load, unreadable data, or a different MENU_DATA_VERSION -> reseeded from
+// defaultMenuItems (this drops staff edits, so only bump the version on purpose).
+const MENU_STORAGE_KEY = "quickbiteMenu";
+const MENU_DATA_VERSION = 1;
+
+function loadMenuItems() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MENU_STORAGE_KEY));
+    if (saved && saved.version === MENU_DATA_VERSION && Array.isArray(saved.items)) {
+      return saved.items;
+    }
+  } catch (error) {
+    // unreadable data: fall through and reseed
+  }
+  const seeded = defaultMenuItems.map((item) => ({ ...item, available: true }));
+  writeMenuItems(seeded);
+  return seeded;
+}
+
+function writeMenuItems(items) {
+  try {
+    localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify({ version: MENU_DATA_VERSION, items: items }));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+// Same name every page already uses; now filled from the shared menu.
+const menuItems = loadMenuItems();
+
+// Saves a new menu for every page. Updates menuItems in place, so pages that
+// already loaded it see the change. Returns false if the browser refused to save.
+function saveMenuItems(items) {
+  if (!writeMenuItems(items)) return false;
+  menuItems.splice(0, menuItems.length, ...items);
+  return true;
+}
+

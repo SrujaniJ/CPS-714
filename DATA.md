@@ -1,6 +1,6 @@
 # QuickBite shared data
 
-Users, the logged-in user and the cart live in the browser's localStorage. Orders live in the backend (`backend/`, Spring Boot + H2) and are reached only through `js/order-data.js`. Change a key name or an object field here first, then in code, in one PR.
+Users, the logged-in user, the cart and the menu live in the browser's localStorage. Orders live in the backend (`backend/`, Spring Boot + H2) and are reached only through `js/order-data.js`. Change a key name or an object field here first, then in code, in one PR.
 
 ## localStorage keys
 
@@ -9,6 +9,7 @@ Users, the logged-in user and the cart live in the browser's localStorage. Order
 | `quickbiteUsers` | array of user objects | `js/auth.js` (sign up) | `js/auth.js` (login) |
 | `currentUser` | string (username) | `js/auth.js` (login) | every page that needs a logged-in user |
 | `quickbiteCart` | array of cart items | `js/cart.js` | cart, checkout |
+| `quickbiteMenu` | `{ version, items }`, items are menu items | `js/menu-data.js` (seed), staff menu page | every page that loads `js/menu-data.js` |
 
 ## User
 
@@ -17,6 +18,23 @@ Users, the logged-in user and the cart live in the browser's localStorage. Order
 ```
 
 `username` is unique and is the user's id. The two hardcoded test accounts in `js/auth.js` have only `username`, `password` and, for staff, `role`: `testuser` is a customer, `admin` has `role: "staff"` and logs in to the staff dashboard (`staff-orders.html`). Sign-ups are always customers. Staff pages check the role with `isStaffUser(username)` from `js/auth.js`.
+
+## Menu item
+
+```js
+{
+  id: 3,                    // unique number; cart and order items keep it as menuItemId
+  restaurantId: 1,          // 1 Bella Tavola, 2 Casa Taquera, 3 Olive & Thyme
+  name: "Margherita Pizza",
+  description: "Tomato sauce, fresh mozzarella and basil.",
+  price: 13.99,
+  category: "Mains",        // Starters, Mains, Desserts, Drinks
+  image: "images/item-3.jpg",
+  available: true           // false = sold out
+}
+```
+
+Pages read the menu through `menuItems` and save it with `saveMenuItems(items)`, both from `js/menu-data.js`. Never write `quickbiteMenu` directly. The built-in menu is `defaultMenuItems`; it is copied in on first load, or again when `MENU_DATA_VERSION` changes (which drops staff edits).
 
 ## Cart item
 

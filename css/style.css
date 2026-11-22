@@ -648,3 +648,13 @@ body.page-wide {
   color: #ef6a5c;
 }
 
+/* S4-09: edit and delete */
+.staff-cancel-edit {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.staff-menu-item.editing {
+  border-color: #e8572a;
+}
+

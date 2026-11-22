@@ -19,13 +19,14 @@
       <h2>Create your account</h2>
       <p class="subtitle">Sign up to start ordering</p>
 
-      <form id="signupForm" action="#" method="post">
+      <form id="signupForm" action="#" method="post" novalidate>
         <div class="form-group">
           <label for="fullname">Full Name</label>
           <div class="input-icon-wrap">
             <i class="ti ti-user" aria-hidden="true"></i>
             <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required>
           </div>
+          <p class="field-error" id="fullname-error"></p>
         </div>
 
         <div class="form-group">
@@ -34,22 +35,25 @@
             <i class="ti ti-mail" aria-hidden="true"></i>
             <input type="email" id="email" name="email" placeholder="Enter your email" required>
           </div>
+          <p class="field-error" id="email-error"></p>
         </div>
 
         <div class="form-group">
           <label for="username">Username</label>
           <div class="input-icon-wrap">
             <i class="ti ti-user" aria-hidden="true"></i>
-            <input type="text" id="username" name="username" placeholder="Choose a username" required>
+            <input type="text" id="username" name="username" placeholder="3 to 20 letters, numbers, . _ -" maxlength="20" required>
           </div>
+          <p class="field-error" id="username-error"></p>
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
           <div class="input-icon-wrap">
             <i class="ti ti-lock" aria-hidden="true"></i>
-            <input type="password" id="password" name="password" placeholder="Create a password" required>
+            <input type="password" id="password" name="password" placeholder="At least 8 characters, with a number" required>
           </div>
+          <p class="field-error" id="password-error"></p>
         </div>
 
         <div class="form-group">
@@ -58,6 +62,7 @@
             <i class="ti ti-lock" aria-hidden="true"></i>
             <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" required>
           </div>
+          <p class="field-error" id="confirmPassword-error"></p>
         </div>
         <p id="signupError" class="error-message"></p>
         <button type="submit" class="btn-primary">Sign Up</button>

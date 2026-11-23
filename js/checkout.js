@@ -64,6 +64,10 @@ if (checkoutForm) {
       checkoutError.classList.remove("visible");
       checkoutError.textContent = "";
 
+      const submitButton = checkoutForm.querySelector("button[type='submit']");
+      submitButton.disabled = true;
+      submitButton.innerHTML = '<span class="spinner" aria-hidden="true"></span>Placing order...';
+
       try {
         const order = await createOrder({
           items: cart,
@@ -78,6 +82,8 @@ if (checkoutForm) {
       } catch (error) {
         checkoutError.textContent = "Could not place order. Is the backend running?";
         checkoutError.classList.add("visible");
+        submitButton.disabled = false;
+        submitButton.textContent = "Place Order";
       }
     });
   }

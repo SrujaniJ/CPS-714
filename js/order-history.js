@@ -71,9 +71,14 @@ function reorderButton(order, card) {
     }
 
     if (skipped.length > 0) {
-      alert("Added to cart. No longer on the menu: " + skipped.join(", ") + ".");
+      showToast("Added to cart. No longer on the menu: " + skipped.join(", ") + ".", "error");
+    } else {
+      showToast("Added to cart.", "success");
     }
-    window.location.href = "cart.html";
+    // Let the toast appear before leaving the page.
+    setTimeout(function () {
+      window.location.href = "cart.html";
+    }, 900);
   });
 
   return button;
@@ -131,17 +136,25 @@ if (historyList) {
 
   if (username) {
     (async function () {
+      const loading = document.createElement("p");
+      loading.className = "loading-message";
+      loading.innerHTML = '<span class="spinner" aria-hidden="true"></span>Loading your orders...';
+      historyList.appendChild(loading);
+
       let orders = [];
 
       try {
         orders = await readSavedOrders();
       } catch (error) {
+        loading.remove();
         const failed = document.createElement("p");
         failed.className = "empty-message";
         failed.textContent = "Could not load order history. Is the backend running?";
         historyList.appendChild(failed);
         return;
       }
+
+      loading.remove();
 
       if (orders.length === 0) {
         const empty = document.createElement("p");

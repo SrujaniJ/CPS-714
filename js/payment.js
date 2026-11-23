@@ -16,8 +16,10 @@
 
     const submitButton = form.querySelector("button[type='submit']");
     const missing = document.getElementById("payment-missing");
+    const loading = document.getElementById("payment-loading");
 
     function showMissing(message) {
+        if (loading) loading.hidden = true;
         if (message) missing.textContent = message;
         missing.hidden = false;
         form.hidden = true;
@@ -27,6 +29,7 @@
     // The button stays disabled until the order has loaded, so the form can't be
     // submitted for an order we haven't checked yet.
     submitButton.disabled = true;
+    form.hidden = true;
 
     const orderNumber = new URLSearchParams(window.location.search).get("order");
     if (!orderNumber) {
@@ -56,6 +59,8 @@
         return;
     }
 
+    if (loading) loading.hidden = true;
+    form.hidden = false;
     document.getElementById("payment-order").hidden = false;
     document.getElementById("payment-order-number").textContent = order.orderNumber;
     document.getElementById("payment-total").textContent = "$" + Number(order.total).toFixed(2);
@@ -120,7 +125,7 @@
 
         // Prevent a double submit while the request is in flight.
         submitButton.disabled = true;
-        submitButton.textContent = "Processing...";
+        submitButton.innerHTML = '<span class="spinner" aria-hidden="true"></span>Processing...';
 
         try {
             await payOrder(order.orderNumber, last4);

@@ -51,10 +51,12 @@
     border-radius: 0;
     font-size: 1.1rem;
     cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .quantity-btn:hover {
     background-color: #2a1f18;
+    border-color: #e8572a;
 }
 
 .quantity {
@@ -73,10 +75,12 @@
     cursor: pointer;
     font-size: 0.85rem;
     font-weight: 600;
+    transition: color 0.15s ease;
 }
 
 .remove-btn:hover {
     text-decoration: underline;
+    color: #ef6a5c;
 }
 
 /* ===== Cart Summary ===== */

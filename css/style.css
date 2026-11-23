@@ -11,6 +11,15 @@
   display: none !important;
 }
 
+/* Visible focus ring for keyboard navigation (SUI-07), skipped for mouse/touch
+   clicks so it only shows up when it's actually useful. */
+a:focus-visible,
+button:focus-visible,
+.restaurant-card:focus-visible {
+  outline: 2px solid #e8572a;
+  outline-offset: 2px;
+}
+
 body {
   font-family: 'Segoe UI', Arial, sans-serif;
   background: linear-gradient(135deg, #1c1410 0%, #2e1a10 50%, #1a1512 100%);
@@ -100,6 +109,7 @@ body {
   font-size: 0.95rem;
   background-color: #150f0c;
   color: #f5f0ec;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .form-group input::placeholder {
@@ -156,10 +166,19 @@ body {
   font-weight: 600;
   cursor: pointer;
   margin-top: 8px;
+  transition: background-color 0.15s ease, transform 0.1s ease;
 }
 
 .btn-primary:hover {
   background-color: #cf4a21;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-primary:disabled {
+  transform: none;
 }
 
 /* ===== Link to the other auth page ===== */
@@ -241,11 +260,16 @@ body.page-wide {
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 
 .btn-outline:hover {
   background-color: #e8572a;
   color: #ffffff;
+}
+
+.btn-outline:active {
+  transform: scale(0.98);
 }
 
 .page-title {
@@ -290,11 +314,13 @@ body.page-wide {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   text-decoration: none;
   color: inherit;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .restaurant-card:hover {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
   border-color: rgba(232, 87, 42, 0.4);
+  transform: translateY(-3px);
 }
 
 .restaurant-card-image {
@@ -302,6 +328,11 @@ body.page-wide {
   height: 160px;
   object-fit: cover;
   display: block;
+  transition: transform 0.3s ease;
+}
+
+.restaurant-card:hover .restaurant-card-image {
+  transform: scale(1.06);
 }
 
 .restaurant-card-body {
@@ -331,10 +362,16 @@ body.page-wide {
 
 .back-link i {
   margin-right: 4px;
+  display: inline-block;
+  transition: transform 0.15s ease;
 }
 
 .back-link:hover {
   text-decoration: underline;
+}
+
+.back-link:hover i {
+  transform: translateX(-3px);
 }
 
 .menu-category {
@@ -365,6 +402,12 @@ body.page-wide {
   border-radius: 0;
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.menu-item:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  border-color: rgba(232, 87, 42, 0.3);
 }
 
 .menu-item-image {
@@ -372,6 +415,11 @@ body.page-wide {
   height: 130px;
   object-fit: cover;
   display: block;
+  transition: transform 0.3s ease;
+}
+
+.menu-item:hover .menu-item-image {
+  transform: scale(1.06);
 }
 
 .menu-item-body {
@@ -427,6 +475,7 @@ body.page-wide {
   font-size: 0.95rem;
   background-color: #150f0c;
   color: #f5f0ec;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .search-input::placeholder {
@@ -454,6 +503,7 @@ body.page-wide {
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .filter-btn:hover {

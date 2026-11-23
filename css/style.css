@@ -210,6 +210,7 @@ body.page-wide {
 .header-user {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   font-size: 0.95rem;
   color: #d9cfc7;
@@ -664,4 +665,41 @@ body.page-wide {
 .btn-primary .spinner {
   border-color: rgba(255, 255, 255, 0.4);
   border-top-color: #ffffff;
+}
+
+/* ===== Mobile layout (SUI-05) ===== */
+@media (max-width: 480px) {
+  body {
+    padding: 16px;
+  }
+
+  .brand h1 {
+    font-size: 1.6rem;
+  }
+
+  .auth-card {
+    padding: 24px 20px;
+  }
+
+  .page-header {
+    gap: 12px;
+  }
+
+  .history-top {
+    flex-wrap: wrap;
+  }
+
+  .history-actions {
+    flex-wrap: wrap;
+  }
+
+  .toast-container {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .toast {
+    max-width: none;
+  }
 }

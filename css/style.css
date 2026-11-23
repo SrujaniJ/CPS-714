@@ -29,6 +29,17 @@ body {
   margin-bottom: 24px;
 }
 
+.brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  width: 32px;
+  height: 32px;
+}
+
 .brand h1 {
   color: #e8572a;
   font-size: 2rem;

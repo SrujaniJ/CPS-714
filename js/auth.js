@@ -62,34 +62,100 @@ if (loginForm) {
 const signupForm = document.getElementById("signupForm");
 const signupError = document.getElementById("signupError");
 
+// ----- Sign-up validation (S4-12) -----
+
+const SIGNUP_FIELDS = ["fullname", "email", "username", "password", "confirmPassword"];
+
+// Checks sign-up values and returns { fieldId: message } for every problem
+// (empty object when everything is fine). Usernames are compared ignoring
+// case, so "Admin" can't be registered next to "admin".
+function validateSignup(values, existingAccounts) {
+  const errors = {};
+
+  if (values.fullname === "") {
+    errors.fullname = "Enter your full name.";
+  } else if (values.fullname.length < 2) {
+    errors.fullname = "Name must be at least 2 characters.";
+  }
+
+  if (values.email === "") {
+    errors.email = "Enter your email.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+    errors.email = "Enter a valid email, like name@example.com.";
+  }
+
+  if (values.username === "") {
+    errors.username = "Choose a username.";
+  } else if (values.username.length < 3 || values.username.length > 20) {
+    errors.username = "Username must be 3 to 20 characters.";
+  } else if (!/^[A-Za-z0-9._-]+$/.test(values.username)) {
+    errors.username = "Use only letters, numbers, dots, dashes and underscores.";
+  } else if (existingAccounts.some((account) =>
+      account.username.toLowerCase() === values.username.toLowerCase())) {
+    errors.username = "Username is already taken.";
+  }
+
+  if (values.password === "") {
+    errors.password = "Create a password.";
+  } else if (values.password.length < 8) {
+    errors.password = "Password must be at least 8 characters.";
+  } else if (!/[0-9]/.test(values.password)) {
+    errors.password = "Password must include at least one number.";
+  }
+
+  if (values.confirmPassword === "") {
+    errors.confirmPassword = "Re-enter your password.";
+  } else if (values.confirmPassword !== values.password) {
+    errors.confirmPassword = "Passwords do not match.";
+  }
+
+  return errors;
+}
+
+function showSignupErrors(errors) {
+  SIGNUP_FIELDS.forEach(function (id) {
+    const input = document.getElementById(id);
+    document.getElementById(id + "-error").textContent = errors[id] || "";
+    if (errors[id]) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  });
+}
+
 if (signupForm) {
+  // Clear a field's error as soon as the user changes it.
+  SIGNUP_FIELDS.forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      document.getElementById(id + "-error").textContent = "";
+      document.getElementById(id).removeAttribute("aria-invalid");
+    });
+  });
+
   signupForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const fullname = document.getElementById("fullname").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const username = document.getElementById("username").value.trim();
-    const password = document.getElementById("password").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
+    const values = {
+      fullname: document.getElementById("fullname").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      username: document.getElementById("username").value.trim(),
+      password: document.getElementById("password").value,
+      confirmPassword: document.getElementById("confirmPassword").value
+    };
 
-    if (password !== confirmPassword) {
-      signupError.textContent = "Passwords do not match.";
-      signupError.classList.add("visible");
-      return;
-    }
-    const allAccounts = testAccounts.concat(getStoredUsers());
-    const taken = allAccounts.some((account) => account.username === username);
-    if (taken) {
-      signupError.textContent = "Username is already taken.";
-      signupError.classList.add("visible");
-      return;
-    }
-
-    saveUser({ fullname: fullname, email: email, username: username, password: password });
-
+    const errors = validateSignup(values, testAccounts.concat(getStoredUsers()));
+    showSignupErrors(errors);
     signupError.classList.remove("visible");
     signupError.textContent = "";
-    alert("Account created for " + fullname + "! You can now log in.");
+
+    const firstProblem = SIGNUP_FIELDS.find((id) => errors[id]);
+    if (firstProblem) {
+      document.getElementById(firstProblem).focus();
+      return;
+    }
+
+    saveUser({ fullname: values.fullname, email: values.email, username: values.username, password: values.password });
+
+    signupForm.reset();
+    alert("Account created for " + values.fullname + "! You can now log in.");
   });
 }
 

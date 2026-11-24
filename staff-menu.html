@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Menu - QuickBite</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-wide">
+
+  <div class="page-container">
+    <div class="page-header">
+      <div class="brand">
+        <h1>QuickBite</h1>
+        <p>Restaurant Staff</p>
+      </div>
+      <nav class="staff-nav" aria-label="Staff pages">
+        <a href="staff-orders.html" class="btn-outline">Orders</a>
+        <a href="staff-menu.html" class="btn-outline active" aria-current="page">Menu</a>
+      </nav>
+      <div class="header-user">
+        <span>Signed in as <strong id="welcomeUsername"></strong></span>
+        <button id="logoutBtn" class="btn-outline"><i class="ti ti-logout" aria-hidden="true"></i>Log Out</button>
+      </div>
+    </div>
+
+    <div class="page-title">
+      <h2>Menu</h2>
+      <p class="subtitle" id="menuSummary"></p>
+    </div>
+
+    <div class="form-group staff-restaurant-pick">
+      <label for="restaurantSelect">Restaurant</label>
+      <select id="restaurantSelect"></select>
+    </div>
+
+    <div class="staff-menu-layout">
+      <form id="menuItemForm" class="history-card staff-menu-form" novalidate>
+        <h3 id="formTitle">Add a menu item</h3>
+
+        <div class="form-group">
+          <label for="itemName">Name</label>
+          <input type="text" id="itemName" maxlength="60" placeholder="e.g. Garlic Bread">
+          <p class="field-error" id="itemName-error"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="itemPrice">Price ($)</label>
+          <input type="text" id="itemPrice" inputmode="decimal" placeholder="e.g. 6.99">
+          <p class="field-error" id="itemPrice-error"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="itemCategory">Category</label>
+          <select id="itemCategory"></select>
+          <p class="field-error" id="itemCategory-error"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="itemDescription">Description (optional)</label>
+          <input type="text" id="itemDescription" maxlength="200" placeholder="Short description customers will see">
+          <p class="field-error" id="itemDescription-error"></p>
+        </div>
+
+        <button type="submit" id="saveItemBtn" class="btn-primary">Add item</button>
+        <button type="button" id="cancelEditBtn" class="btn-outline staff-cancel-edit" hidden>Cancel editing</button>
+        <p id="formMessage" class="staff-form-message" role="status"></p>
+      </form>
+
+      <div>
+        <p id="menuEmpty" class="empty-message" hidden>No items on this menu yet.</p>
+        <div id="staffMenuList" class="history-list staff-menu-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/menu-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/staff-menu.js"></script>
+</body>
+</html>

@@ -83,3 +83,16 @@ function saveMenuItems(items) {
   return true;
 }
 
+// ----- Availability (S4-10) -----
+
+// True when the item exists and staff haven't marked it sold out.
+function isAvailable(menuItem) {
+  return Boolean(menuItem) && menuItem.available !== false;
+}
+
+// The current menu entry for an id, read fresh from storage so a change staff
+// made in another tab counts. Returns undefined if the item was deleted.
+function currentMenuItem(id) {
+  return loadMenuItems().find((item) => item.id === id);
+}
+

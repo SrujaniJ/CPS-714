@@ -764,3 +764,93 @@ body.page-wide {
     max-width: none;
   }
 }
+
+/* ===== Staff menu (S4-08) ===== */
+.staff-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.staff-nav a {
+  text-decoration: none;
+}
+
+.staff-nav a.active {
+  background-color: #e8572a;
+  color: #ffffff;
+}
+
+.staff-restaurant-pick {
+  max-width: 320px;
+}
+
+.staff-menu-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .staff-menu-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.staff-menu-form h3,
+.staff-menu-category {
+  font-size: 1.05rem;
+  margin-bottom: 14px;
+}
+
+.staff-menu-category {
+  margin-top: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #e8572a;
+}
+
+.field-error {
+  font-size: 0.82rem;
+  color: #ef6a5c;
+  margin-top: 4px;
+  min-height: 1em;
+}
+
+.staff-form-message {
+  font-size: 0.88rem;
+  color: #7fd17f;
+  margin-top: 10px;
+}
+
+.staff-form-message.error {
+  color: #ef6a5c;
+}
+
+/* S4-09: edit and delete */
+.staff-cancel-edit {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.staff-menu-item.editing {
+  border-color: #e8572a;
+}
+
+/* S4-10: sold out */
+.menu-item.sold-out,
+.staff-menu-item.sold-out,
+.cart-item.unavailable {
+  opacity: 0.6;
+}
+
+.menu-item.sold-out button:disabled {
+  cursor: not-allowed;
+}
+
+.status-badge.status-sold-out {
+  display: inline-block;
+  margin-bottom: 6px;
+  background-color: #fbebeb;
+  color: #a02c2c;
+}
+
